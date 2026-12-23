@@ -20,13 +20,20 @@
 <main class="layout">
   <div class="column">
     <section class="card display-card">
-      <div class="card-title"><h2>八位数码管 <small>低电平有效</small></h2><small id="value">COM1–COM8</small></div>
+      <div class="card-title"><h2>数码管</h2><small id="value">8 位 · 低电平有效</small></div>
       <div class="screen">
-        <div id="empty"><strong>请上传 Quartus 导出的 .vo 功能网表</strong><p>拖入 .vo 文件，或从顶栏选择课程示例<br>不支持 .v 源码和 .sof 下载文件</p></div>
-        <div id="display" hidden></div><div id="bits" hidden></div>
+        <div id="display" role="img" aria-label="八位数码管，全部熄灭"></div>
+        <div class="digit-labels"><span>COM1–4</span><span>COM5–8</span></div>
       </div>
-      <div class="file-row"><div class="file-name"><strong id="filename">尚未载入程序</strong><p id="stats">文件只在你的浏览器内读取</p></div>
-      <div class="metric"><span>仿真时间</span><b id="elapsed">0 ms</b></div><div class="metric"><span>实际速度</span><b id="speed">—</b></div></div>
+      <div id="empty" class="file-row">
+        <div class="file-name"><strong>准备好你的程序</strong><p>拖入 Quartus 导出的 .vo 功能网表，或先试试内置演示</p></div>
+        <button id="demo" class="mini">运行演示</button>
+      </div>
+      <div id="loaded" class="file-row" hidden>
+        <div class="file-name"><strong id="filename"></strong><p id="stats"></p></div>
+        <div class="metric"><span>仿真时间</span><b id="elapsed">0 ms</b></div>
+        <div class="metric"><span>实际速度</span><b id="speed">—</b></div>
+      </div>
     </section>
     <section class="card"><div class="card-title"><h2>LED 指示灯</h2><small id="ledInfo">LD1 为最低位 · 低电平点亮</small></div><div id="leds"></div></section>
     <section class="card">
@@ -88,7 +95,7 @@
 <footer><div>文件仅在浏览器内读取，不发送到服务器　 <a href="https://zuoliangyu.netlify.app/" target="_blank" rel="noopener">返回主站</a>　 作者 左岚　 <a href="https://space.bilibili.com/27619688" target="_blank" rel="noopener">B站 ↗</a></div><span>CT137A · FPGA 功能仿真</span></footer>
 <dialog id="manual"><form method="dialog"><button class="text-button">关闭 ×</button></form>
 <h2>单文件网表怎么用</h2>
-<p>点击“上传 .vo ↑”或拖入 Quartus 18.1 导出的 <b>.vo 功能网表</b>（不超过 8 MB）。文件只在浏览器本地解析，不发往服务器。请勿上传 .v 源码或 .sof、.pof 下载文件。</p>
+<p>点击“运行演示”可体验 004 数码管扫描。点击“上传 .vo ↑”或拖入 Quartus 18.1 导出的 <b>.vo 功能网表</b>（不超过 8 MB）。文件只在浏览器本地解析，不发往服务器。请勿上传 .v 源码或 .sof、.pof 下载文件。</p>
 <h3>导出</h3><p>在已有分析综合数据库的 Quartus 工程副本目录运行下列命令，将 lesson002 换成工程修订名。</p>
 <pre>quartus_eda lesson002 --simulation --tool=modelsim --format=verilog --functional=on --output_directory=out</pre>
 <h3>时钟与输入</h3><p>运行连续计算，单步推进一个上升沿。复位会清空波形、计时和串口，保留本次载入的存储器和 RTC。重新载入网表会开始新实验。50 MHz 表示每拍 20 ns，实际用时取决于电脑和网表规模。定量推进期间可暂停。</p>

@@ -42,11 +42,42 @@ const lamps=Array.from({length:8},(_,i)=>{
   const lamp=document.createElement('div');lamp.className='lamp';lamp.innerHTML='<i></i>LD'+(i+1);
   $('leds').append(lamp);return lamp
 });
-const paths=['10,5 52,5','55,9 55,43','55,51 55,85','52,89 10,89','7,85 7,51','7,43 7,9','10,47 52,47'];
-const digits=Array.from({length:8},(_,i)=>{
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 78 96');
-  svg.innerHTML='<g transform="translate(6 1) skewX(-4)" stroke-width="7" stroke-linecap="round">'+paths.map(p=>'<polyline points="'+p+'"/>').join('')+'<circle cx="68" cy="88" r="4"/></g>';
-  $('display').append(svg);return svg.firstChild.children
+/* Seven-segment paths from lanqiao-mcu-lab
+MIT License
+
+Copyright (c) 2026 lanqiao-mcu-lab contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const paths=[
+  'M13 4 H43 L48 9 L42 14 H14 L8 9Z', 'M45 15 L50 10 L54 15 L50 43 L44 48 L40 43Z',
+  'M44 52 L49 47 L52 52 L48 80 L42 85 L38 80Z', 'M10 82 H37 L42 87 L36 92 H8 L3 87Z',
+  'M5 52 L10 47 L14 52 L10 80 L5 85 L1 80Z', 'M9 15 L14 10 L18 15 L14 43 L9 48 L5 43Z',
+  'M13 43 H39 L44 48 L38 53 H12 L7 48Z',
+];
+const digits=Array.from({length:8},()=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 64 100');
+  svg.setAttribute('aria-hidden','true');
+  svg.innerHTML='<g>'+paths.map(p=>'<path d="'+p+'"/>').join('')+'<circle cx="58" cy="87" r="4"/></g>';
+  $('display').append(svg);
+  return Array.from(svg.firstChild.children)
 });
 for(const n of limits)$('interval').add(new Option(num(n)+' 拍',n));
 function audioLevel(){
@@ -97,13 +128,13 @@ function update(f){
   $('speed').textContent=f.rate>0?f.rate.toFixed(2)+' MHz':'—';
   $('remaining').textContent=f.remaining?'余 '+num(f.remaining)+' 拍':'';
   const bus=name=>lamps.reduce((v,_,i)=>v|((pins[name+'['+i+']']||0)<<i),0);
-  if(!$('display').hidden){
-    digits.forEach((els,i)=>Array.from(els).forEach((el,j)=>el.setAttribute(j===7?'fill':'stroke',(instrument.digits[i]>>j)&1?'#9bf6cb':'#27545a')));
-    $('bits').textContent='wela '+binary(bus('wela'))+'　dula '+binary(bus('dula'));
-    $('value').textContent='COM '+digits.map((_,i)=>pins['wela['+i+']']===0?i+1:'').filter(Boolean).join(', ')
-  }
+  const connected='wela[0]' in pins && 'dula[0]' in pins;
+  digits.forEach((els,i)=>els.forEach((el,j)=>el.classList.toggle('lit',connected&&!!(instrument.digits[i]&(1<<j)))));
+  $('value').textContent=connected?'8 位 · 低电平有效':'8 位 · 未接入';
+  const note=connected?'wela '+binary(bus('wela'))+'　dula '+binary(bus('dula')):'数码管未接入';
+  $('display').title=note;
+  $('display').setAttribute('aria-label',note);
   {
-
     lamps.forEach((l,i)=>{
       const v=pins['led['+i+']']??pins['ld'+(i+1)];
       l.className='lamp'+(v===undefined?' na':v?'':' on');
@@ -158,6 +189,7 @@ async function openNet(no,file){
     candidate.postMessage({op:'load',text})
   }catch(e){fail(e.message)}
 }
+$('demo').onclick=()=>openNet(4);
 $('load').onclick=()=>$('pick').click();
 $('pick').onchange=e=>{let f=e.target.files[0];if(f)openNet(0,f);e.target.value=''};
 document.ondragover=e=>{e.preventDefault();document.body.classList.add('drop')};

@@ -19,8 +19,9 @@ for(const offline of [false,true]){
  await page.goto(offline?pathToFileURL(path.resolve('CT137A-离线实验台.html')).href:'http://127.0.0.1:8138');
  assert.equal(await txt('state'),'等待程序');assert((await txt('load')).includes('.vo')&&(await txt('empty')).includes('.vo'));assert(await page.isDisabled('#s1'));
  if(!offline)await page.screenshot({path:'desktop.png',fullPage:true});
- await load(4);await wait('cycles','400,000');await wait('state','已暂停');
- const digitMasks=await page.locator('#display svg g').evaluateAll(gs=>gs.map(g=>[...g.children].reduce((m,e,i)=>m|((e.getAttribute(i===7?'fill':'stroke')==='#9bf6cb')<<i),0)));
+ assert.equal(await page.locator('#display svg').count(),8);assert.equal(await page.locator('#display .lit').count(),0);
+ await click('demo');await wait('cycles','400,000');await wait('state','已暂停');
+ const digitMasks=await page.locator('#display svg g').evaluateAll(gs=>gs.map(g=>[...g.children].reduce((m,e,i)=>m|((e.classList.contains('lit'))<<i),0)));
  assert.deepEqual(digitMasks,[6,91,79,230,109,125,7,127]);
  await page.selectOption('#bank','dula');await page.waitForTimeout(100);await click('go');await wait('cycles','800,000');
  await page.selectOption('#bank','wela');await click('reset');await wait('state','已就绪');await click('go');await wait('cycles','400,000');await wait('state','已暂停');
@@ -32,7 +33,7 @@ for(const offline of [false,true]){
   }
   await page.setViewportSize({width:1440,height:900});
  }
- await load(1);await wait('ledInfo','0xFE');assert(await page.isDisabled('#run'));
+ await load(1);await wait('ledInfo','0xFE');assert.equal(await page.locator('#display .lit').count(),0);assert(await page.isVisible('#display'));assert(await page.isDisabled('#run'));
  await load(2);await advance(12499999);await wait('cycles','12,499,999');await wait('ledInfo','0xFE');await click('step');await wait('ledInfo','0xFD');
  await click('run');await page.waitForTimeout(160);await click('pause');await wait('state','已暂停');await click('reset');await wait('ledInfo','0xFE');
  await load(3);await wait('ledInfo','0xFF');await page.keyboard.press('1');await wait('cycles','5,000,000');await wait('ledInfo','0xFE');

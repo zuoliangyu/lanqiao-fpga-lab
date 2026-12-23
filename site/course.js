@@ -52,9 +52,8 @@ export function controller($,send,step,byte){
   function attach(info,no){
     parts=info?board(info):{groups:{},keys:[],led:[]};
     const {display,groups,iic,rtc,tone,uart}=parts;
-    $('empty').hidden=!!display;$('display').hidden=!display;$('bits').hidden=!display;
-    if(info&&!display)$('empty').innerHTML='<strong>当前网表未连接数码管</strong><p>可在下方查看 LED，或在右栏观察端口电平</p>';
-    $('value').textContent=display?'扫描中':'COM1–COM8';
+    $('empty').hidden=!!info;
+    $('loaded').hidden=!info;
     const options=Object.entries(groups).map(([v,o])=>new Option(o.label,v));
     $('bank').replaceChildren(...(options.length?options:[new Option('未接入','')]));
     $('bank').disabled=options.length<2;

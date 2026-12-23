@@ -13,7 +13,7 @@ const click=id=>page.click('#'+id);
 const wait=async(id,value)=>page.waitForFunction(([id,value])=>document.getElementById(id).innerText.includes(value),[id,value]);
 async function load(n){
  await page.selectOption('#samples',String(n));await wait('filename',sampleFile(n));
- await wait('state','已暂停');console.log(n,await txt('cycles'),await txt('speed'),await txt('bits'));
+ await wait('state','已暂停');console.log(n,await txt('cycles'),await txt('speed'),await txt('value'));
  assert.equal(await page.isVisible('#alert'),false)
 }
 async function press(id){

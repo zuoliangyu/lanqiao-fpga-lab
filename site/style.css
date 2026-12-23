@@ -64,10 +64,13 @@ body{line-height:1.42}
 .brand-icon{font-size:17px}.status.live:before{background:#21ac82}
 #samples{width:186px}
 .layout{align-items:start}
-.screen{background:#112d32;border:8px solid var(--dark);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;height:clamp(185px,calc(100vh - 690px),420px);color:#d5e8df;padding:10px;gap:16px}
-#empty{text-align:center}#empty strong{font-size:18px;font-weight:500}#empty p{color:#a5c6bb;margin-top:9px}
-#display{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;gap:3px}#display svg{width:100%;max-height:120px}
-#bits{font:13px Consolas,monospace;color:#bfe5dc;letter-spacing:.8px}
+.screen{background:var(--dark);border-radius:9px;padding:20px 14px 9px;box-shadow:inset 0 1px 6px #0002}
+#display{display:flex;gap:3px;width:100%;fill:#294a4c}
+#display svg{flex:1 1 0;min-width:0;width:0;height:auto;overflow:visible}
+#display .lit{fill:var(--mint)}
+.digit-labels{display:flex;justify-content:space-around;color:#a3bfb8;font:12px Consolas,monospace;letter-spacing:2px;padding-top:9px}
+#empty p{white-space:normal}
+#demo{flex:none}
 .row,footer,#serial{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .row{font-size:12px;min-height:22px}
 .row+.row{margin-top:5px}
@@ -113,10 +116,12 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:v
 dialog::backdrop{background:#0d282d88}
 body.drop:after{content:'松开以载入 .vo 功能网表';position:fixed;inset:14px;background:#e2f9efeb;border:3px dashed #127870;color:#127870;display:grid;place-items:center;font-size:24px;pointer-events:none}
 @media(min-height:960px){
+  .screen{padding:30px 20px 14px}
   .layout{gap:18px;padding:18px 26px}.column{gap:14px}.card{padding:16px 18px}
   #eeprom{line-height:2}
 }
 @media(max-height:850px){
+  .screen{padding:12px 12px 6px}.digit-labels{padding-top:5px}
   .topbar{padding:8px 16px}.layout{padding:10px 16px;gap:10px}.column{gap:8px}.card{padding:9px 11px}
   .card-title{margin-bottom:6px}
   #chart{height:151px}
@@ -124,14 +129,12 @@ body.drop:after{content:'松开以载入 .vo 功能网表';position:fixed;inset:
   footer{padding:5px 0 8px}
 }
 @media(min-height:960px){
-  .screen{height:clamp(210px,calc(100vh - 788px),420px)}
   #console{height:clamp(109px,calc(100vh - 885px),330px)}
 }
 @media(max-height:850px){
   .layout{padding-block:7px}.column{gap:7px}.topbar{padding-block:6px}
   .card{padding-block:7px}
   .file-row{margin-top:6px}.row+.row{margin-top:2px}
-  .screen{height:clamp(126px,calc(100vh - 598px),187px)}
   #eeprom{line-height:1.46}
   .trace-tools{gap:3px}.caption{min-height:16px}
   #console{height:clamp(52px,calc(100vh - 677px),140px)}
