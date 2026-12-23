@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>蓝桥杯 FPGA 在线实验台 · CT137A</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect fill="#14464a" width="44" height="44" rx="11"/><g fill="none" stroke="#a2f3cb" stroke-width="2.2" stroke-linejoin="round"><rect x="11" y="11" width="22" height="22" rx="3"/><path d="M16 7v5m6-5v5m6-5v5M16 32v5m6-5v5m6-5v5M7 16h5m-5 6h5m-5 6h5m20-12h5m-5 6h5m-5 6h5m-21-2v-7h5v7h6v-7h3"/></g></svg>
+<div><h1>蓝桥杯 FPGA 在线实验台</h1><small>CT137A　·　Cyclone IV E　·　EP4CE6E22C8</small></div></div>
+<div class="tools">
+<button id="load" class="primary"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M10 13V2m-5 5 5-5 5 5M3 12v5h14v-5"/></svg>载入 .vo</button>
+<input type="file" id="pick" accept=".vo" hidden>
+<button id="run" disabled>▶　运行</button><button id="pause" disabled>Ⅱ　暂停</button><button id="step" disabled>单步</button><button id="reset" disabled>复位</button>
+</div><span id="state" role="status">准备中</span><button id="help" class="link">使用说明</button>
+</div></header>
+<div class="wrap">
+<div id="alert" role="alert" hidden></div>
+<main>
+<aside class="card">
+<div class="row"><h2>课程实验</h2><small>18 讲 · 滚动选择</small></div>
+<div id="categories" aria-label="课程分类"><button>基础 11</button><button>提高 5</button><button>真题 2</button></div>
+<nav id="samples" aria-label="内置示例"></nav>
+<div class="guide"><strong id="title">本地仿真</strong><p id="guide"></p></div>
+<div class="file"><small>当前网表</small><b id="filename">等待载入</b><small id="stats">只在浏览器中读取</small><select id="target" aria-label="自检对照课号" hidden></select><button id="check" class="soft" disabled>本课自检</button><small id="report" role="status"></small></div>
+</aside>
+<div class="content">
+<section class="card control">
+<div class="meters">
+<div><small>累计时钟 / 拍</small><b id="cycles">0</b></div><div><small>仿真时间</small><b id="elapsed">0 ms</b></div><div><small>实际执行速度</small><b id="speed">—</b></div>
+<div><small>目标时钟</small><b id="clock">50 MHz</b></div></div>
+<div class="advance"><label for="amount">定量推进</label><input id="amount" type="number" min="1" max="100000000" step="1" value="12500000" aria-label="推进拍数"><span>拍</span><button id="go" disabled>执行</button><div id="presets"><button data-ms="1">+1 ms</button><button data-ms="10">+10 ms</button><button data-ms="250">+250 ms</button></div>
+<small id="remaining"></small></div>
+</section>
+<div class="devices">
+<section class="card board">
+<div class="row"><h2 id="outputName">指示灯</h2><small id="polarity">低电平点亮</small></div>
+<div class="screen">
+<div id="display" hidden></div><div id="leds"></div>
+<div id="bits"></div>
+</div>
+<div id="meter" hidden></div><div class="under"><small id="outputHint"></small><b id="value"></b></div>
+</section>
+<section class="card peripheral">
+<div class="row"><h2 id="perName">实验操作</h2><small id="perTag"></small></div>
+<div id="standard" class="panel"><p id="example"></p><button id="experiment" class="soft">推进一轮</button></div>
+<div id="buttons" class="panel" hidden>
+<div id="keypad"></div>
+<div class="row keysettings"><label><input type="checkbox" id="hold"> 保持按键</label><select id="duration" aria-label="按键时长"><option value="12">12 ms</option><option value="25">25 ms</option><option value="50">50 ms</option><option value="750">750 ms</option></select></div>
+<div class="row"><small id="keyHint"></small><button class="soft" id="pulse">按下并释放</button></div></div>
+<div id="tabs" hidden><button data-pane="analog">I²C</button><button data-pane="rtcPanel">时钟</button><button data-pane="sound">蜂鸣器</button><button data-pane="uart">串口</button></div>
+<div id="external" hidden>
+<div id="analog" hidden><label for="adc">RV1　ADC 输入</label><output id="adcValue">128</output><div class="row"><input type="range" min="0" max="255" id="adc" value="128"><input aria-label="ADC 码值" type="number" min="0" max="255" id="adcNum" value="128"></div>
+<div class="row"><small id="dac"></small><button class="link" id="applyADC">采样 +10 ms</button></div>
+<details id="faults"><summary>模拟器件无应答</summary><div class="row"><label><input type="checkbox" data-addr="84"> ADC</label><label><input type="checkbox" data-addr="76"> DAC</label><label><input type="checkbox" data-addr="80"> EEPROM</label></div></details>
+<details id="storage"><summary>AT24C02　<span id="iicStats"></span></summary><div class="row"><label for="address">起始地址</label><select id="address"></select></div><pre id="eeprom"></pre></details></div>
+<div id="rtcPanel" hidden><div class="row"><b>DS1302</b><output id="time"></output></div><div class="row"><input id="rtc" aria-label="设置 RTC" type="time" step="1" value="12:34:56"><button class="soft" id="setTime">设置时间</button></div><small>按仿真时间走时。复位后再推进时钟可重读。</small></div>
+<div id="ramPanel" hidden><div class="row"><b>SRAM</b><small id="writes"></small></div><output id="ramValue"></output></div>
+<div id="flashPanel" hidden><div class="row"><b>SPI Flash</b><small id="cmd"></small></div><small id="flashValue"></small></div>
+</div>
+<div id="sound" class="panel" hidden><b id="hz">—</b><div class="row"><button id="listen">关闭试听</button><button id="toneStep" class="soft">+5 ms</button></div><small>试听按测得频率合成。仿真运行速度不决定音高。</small></div>
+<div id="uart" hidden><pre id="console" aria-label="串口回显"></pre>
+<form id="serial"><input aria-label="发送内容" id="tx" value="A" maxlength="32" autocomplete="off"><button id="send" class="soft">发送</button></form>
+<div class="row"><label><input type="checkbox" id="hex"> HEX 收发</label><button class="link" id="clear">清空接收</button><small id="pending"></small></div></div>
+</section>
+</div>
+<section class="card analyzer">
+<div class="row"><h2>逻辑分析仪</h2><div class="traceTools"><select id="bank" aria-label="信号组" hidden></select><label for="interval">采样间隔</label><select id="interval"></select>
+<select id="trigger" aria-label="波形首通道触发"><option value="">自由采样</option><option value="rise">首路 ↑ 触发</option><option value="fall">首路 ↓ 触发</option></select><button id="wipe">清空</button><button id="save">导出 VCD ↓</button></div></div>
+<div id="scope"><canvas id="chart" aria-label="端口波形"></canvas></div>
+<div class="under"><small id="traceNote">采样显示，可能遗漏短脉冲</small><small id="cursor"></small></div>
+</section>
+</div>
+</main>
+<footer><span>米醋电子工作室　·　CT137A 功能仿真</span><span>数据留在本机　/　无需服务器编译</span></footer>
+</div>
+<dialog id="manual"><form method="dialog"><button class="link">关闭 ×</button></form>
+<h2>单文件网表怎么用</h2>
+<p>点击左侧实验，或把 Quartus 18.1 导出的 <b>.vo 功能网表</b>拖到页面。文件在本机解析，无需上传源码。板卡下载文件 .sof / .pof 不能直接导入。</p>
+<h3>导出</h3><p>在已有分析综合数据库的 Quartus 工程副本目录运行下列命令，将 lesson002 换成工程修订名。</p>
+<pre>quartus_eda lesson002 --simulation --tool=modelsim --format=verilog --functional=on --output_directory=out</pre>
+<h3>时钟与输入</h3><p>运行连续计算，单步推进一个上升沿。复位会清空波形、计时和串口，保留本次载入的存储器和 RTC。重新载入网表会开始新实验。50 MHz 表示每拍 20 ns，实际用时取决于电脑和网表规模。定量推进期间可暂停。</p>
+<h3>按键与外设</h3><p>默认点击按键会自动推进按下和释放时间。勾选保持后可同时锁住多个按键，需手动推进时钟。ADC 滑块改变输入，运行后由电路采集。RTC 和总线均按仿真时间工作。Flash 课程默认读模式，示例数据由外设模型提供。</p><h3>自检与故障实验</h3><p>本课自检使用独立副本，只检查列出的关键现象，不改变当前实验。载入自己的网表后，可选择要对照的课程。勾选无应答后，该 I²C 器件从下次寻址开始不再应答；取消勾选后按课程说明重试。</p><h3>波形与边界</h3><p>逻辑分析仪显示端口电平，保留最近 512 个采样点。修改采样间隔会清空历史。选 1 拍可逐拍观察。触发取首通道边沿，触发后再收集 365 个采样点即冻结波形，电路继续运行，点清空重新布防。其他间隔可能遗漏脉冲。导出文件仅包含采样点，不含芯片内部延迟。</p>
+<p>内置 18 份 Cyclone IV E 功能网表。未实现完整 Verilog、时序仿真或实物电气特性。使用其他工程前，请核对端口和原语。</p>
+</dialog>
+<script type="module" src="app.js"></script>
+</body></html>

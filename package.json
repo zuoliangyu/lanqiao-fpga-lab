@@ -1,0 +1,19 @@
+{
+  "name": "lanqiao-fpga-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.cjs",
+    "offline": "node tools/offline.mjs",
+    "test:engine": "node tests/engine.mjs",
+    "test:instruments": "node tests/instruments.mjs",
+    "test:ui": "node tests/ui.mjs",
+    "test:devices": "node tests/devices.mjs",
+    "test:fast": "node tests/fast.mjs",
+    "test:advanced": "node tests/advanced.mjs",
+    "test:course": "node tests/course.mjs",
+    "test:extended-ui": "node tests/extended-ui.mjs",
+    "test:layout": "node tests/layout.mjs"
+  }
+}

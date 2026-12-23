@@ -1,0 +1,1602 @@
+// Copyright (C) 2018  Intel Corporation. All rights reserved.
+// Your use of Intel Corporation's design tools, logic functions 
+// and other software and tools, and its AMPP partner logic 
+// functions, and any output files from any of the foregoing 
+// (including device programming or simulation files), and any 
+// associated documentation or information are expressly subject 
+// to the terms and conditions of the Intel Program License 
+// Subscription Agreement, the Intel Quartus Prime License Agreement,
+// the Intel FPGA IP License Agreement, or other applicable license
+// agreement, including, without limitation, that your use is for
+// the sole purpose of programming logic devices manufactured by
+// Intel and sold by Intel or its authorized distributors.  Please
+// refer to the applicable agreement for further details.
+
+// VENDOR "Altera"
+// PROGRAM "Quartus Prime"
+// VERSION "Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition"
+
+// DATE "12/23/2026 23:45:06"
+
+// 
+// Device: Altera EP4CE6E22C8 Package TQFP144
+// 
+
+// 
+// This Verilog file should be used for ModelSim (Verilog) only
+// 
+
+`timescale 1 ps/ 1 ps
+
+module top (
+	clk,
+	rst_n,
+	s1,
+	led);
+input 	clk;
+input 	rst_n;
+input 	s1;
+output 	[7:0] led;
+
+wire gnd;
+wire vcc;
+wire unknown;
+
+assign gnd = 1'b0;
+assign vcc = 1'b1;
+assign unknown = 1'bx;
+
+tri1 devclrn;
+tri1 devpor;
+tri1 devoe;
+wire \led[0]~output_o ;
+wire \led[1]~output_o ;
+wire \led[2]~output_o ;
+wire \led[3]~output_o ;
+wire \led[4]~output_o ;
+wire \led[5]~output_o ;
+wire \led[6]~output_o ;
+wire \led[7]~output_o ;
+wire \clk~input_o ;
+wire \timer|Add0~0_combout ;
+wire \rst_n~input_o ;
+wire \timer|Add0~1 ;
+wire \timer|Add0~2_combout ;
+wire \timer|Add0~3 ;
+wire \timer|Add0~4_combout ;
+wire \timer|Add0~5 ;
+wire \timer|Add0~6_combout ;
+wire \timer|Add0~7 ;
+wire \timer|Add0~8_combout ;
+wire \timer|Add0~9 ;
+wire \timer|Add0~10_combout ;
+wire \timer|count~6_combout ;
+wire \timer|Add0~11 ;
+wire \timer|Add0~12_combout ;
+wire \timer|Add0~13 ;
+wire \timer|Add0~14_combout ;
+wire \timer|Add0~15 ;
+wire \timer|Add0~16_combout ;
+wire \timer|count~5_combout ;
+wire \timer|Add0~17 ;
+wire \timer|Add0~18_combout ;
+wire \timer|Add0~19 ;
+wire \timer|Add0~20_combout ;
+wire \timer|Add0~21 ;
+wire \timer|Add0~22_combout ;
+wire \timer|Add0~23 ;
+wire \timer|Add0~24_combout ;
+wire \timer|Add0~25 ;
+wire \timer|Add0~26_combout ;
+wire \timer|count~4_combout ;
+wire \timer|Add0~27 ;
+wire \timer|Add0~28_combout ;
+wire \timer|Add0~29 ;
+wire \timer|Add0~30_combout ;
+wire \timer|count~3_combout ;
+wire \timer|Add0~31 ;
+wire \timer|Add0~32_combout ;
+wire \timer|count~2_combout ;
+wire \timer|Add0~33 ;
+wire \timer|Add0~34_combout ;
+wire \timer|count~1_combout ;
+wire \timer|Add0~35 ;
+wire \timer|Add0~36_combout ;
+wire \timer|count~0_combout ;
+wire \timer|Equal0~0_combout ;
+wire \timer|Equal0~1_combout ;
+wire \timer|Equal0~2_combout ;
+wire \timer|Equal0~3_combout ;
+wire \timer|Equal0~4_combout ;
+wire \timer|Equal0~5_combout ;
+wire \s1~input_o ;
+wire \keys|meta[0]~0_combout ;
+wire \keys|stable~0_combout ;
+wire \keys|down~0_combout ;
+wire \keys|down~1_combout ;
+wire \count[0]~7_combout ;
+wire \count[1]~8_combout ;
+wire \count[1]~9 ;
+wire \count[2]~10_combout ;
+wire \count[2]~11 ;
+wire \count[3]~12_combout ;
+wire \count[3]~13 ;
+wire \count[4]~14_combout ;
+wire \count[4]~15 ;
+wire \count[5]~16_combout ;
+wire \count[5]~17 ;
+wire \count[6]~18_combout ;
+wire \count[6]~19 ;
+wire \count[7]~20_combout ;
+wire [3:0] \keys|prev1 ;
+wire [7:0] count;
+wire [3:0] \keys|down ;
+wire [3:0] \keys|stable ;
+wire [18:0] \timer|count ;
+wire [3:0] \keys|sync ;
+wire [3:0] \keys|prev2 ;
+wire [3:0] \keys|meta ;
+
+
+cycloneive_io_obuf \led[0]~output (
+	.i(!count[0]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[0]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[0]~output .bus_hold = "false";
+defparam \led[0]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[1]~output (
+	.i(!count[1]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[1]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[1]~output .bus_hold = "false";
+defparam \led[1]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[2]~output (
+	.i(!count[2]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[2]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[2]~output .bus_hold = "false";
+defparam \led[2]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[3]~output (
+	.i(!count[3]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[3]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[3]~output .bus_hold = "false";
+defparam \led[3]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[4]~output (
+	.i(!count[4]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[4]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[4]~output .bus_hold = "false";
+defparam \led[4]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[5]~output (
+	.i(!count[5]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[5]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[5]~output .bus_hold = "false";
+defparam \led[5]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[6]~output (
+	.i(!count[6]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[6]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[6]~output .bus_hold = "false";
+defparam \led[6]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_obuf \led[7]~output (
+	.i(!count[7]),
+	.oe(vcc),
+	.seriesterminationcontrol(16'b0000000000000000),
+	.devoe(devoe),
+	.o(\led[7]~output_o ),
+	.obar());
+// synopsys translate_off
+defparam \led[7]~output .bus_hold = "false";
+defparam \led[7]~output .open_drain_output = "false";
+// synopsys translate_on
+
+cycloneive_io_ibuf \clk~input (
+	.i(clk),
+	.ibar(gnd),
+	.o(\clk~input_o ));
+// synopsys translate_off
+defparam \clk~input .bus_hold = "false";
+defparam \clk~input .simulate_z_as = "z";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~0 (
+// Equation(s):
+// \timer|Add0~0_combout  = \timer|count [0] $ (VCC)
+// \timer|Add0~1  = CARRY(\timer|count [0])
+
+	.dataa(\timer|count [0]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(gnd),
+	.combout(\timer|Add0~0_combout ),
+	.cout(\timer|Add0~1 ));
+// synopsys translate_off
+defparam \timer|Add0~0 .lut_mask = 16'h55AA;
+defparam \timer|Add0~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_io_ibuf \rst_n~input (
+	.i(rst_n),
+	.ibar(gnd),
+	.o(\rst_n~input_o ));
+// synopsys translate_off
+defparam \rst_n~input .bus_hold = "false";
+defparam \rst_n~input .simulate_z_as = "z";
+// synopsys translate_on
+
+dffeas \timer|count[0] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~0_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[0] .is_wysiwyg = "true";
+defparam \timer|count[0] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~2 (
+// Equation(s):
+// \timer|Add0~2_combout  = (\timer|count [1] & (!\timer|Add0~1 )) # (!\timer|count [1] & ((\timer|Add0~1 ) # (GND)))
+// \timer|Add0~3  = CARRY((!\timer|Add0~1 ) # (!\timer|count [1]))
+
+	.dataa(\timer|count [1]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~1 ),
+	.combout(\timer|Add0~2_combout ),
+	.cout(\timer|Add0~3 ));
+// synopsys translate_off
+defparam \timer|Add0~2 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~2 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[1] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~2_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [1]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[1] .is_wysiwyg = "true";
+defparam \timer|count[1] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~4 (
+// Equation(s):
+// \timer|Add0~4_combout  = (\timer|count [2] & (\timer|Add0~3  $ (GND))) # (!\timer|count [2] & (!\timer|Add0~3  & VCC))
+// \timer|Add0~5  = CARRY((\timer|count [2] & !\timer|Add0~3 ))
+
+	.dataa(\timer|count [2]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~3 ),
+	.combout(\timer|Add0~4_combout ),
+	.cout(\timer|Add0~5 ));
+// synopsys translate_off
+defparam \timer|Add0~4 .lut_mask = 16'hA50A;
+defparam \timer|Add0~4 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[2] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~4_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [2]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[2] .is_wysiwyg = "true";
+defparam \timer|count[2] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~6 (
+// Equation(s):
+// \timer|Add0~6_combout  = (\timer|count [3] & (!\timer|Add0~5 )) # (!\timer|count [3] & ((\timer|Add0~5 ) # (GND)))
+// \timer|Add0~7  = CARRY((!\timer|Add0~5 ) # (!\timer|count [3]))
+
+	.dataa(\timer|count [3]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~5 ),
+	.combout(\timer|Add0~6_combout ),
+	.cout(\timer|Add0~7 ));
+// synopsys translate_off
+defparam \timer|Add0~6 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~6 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[3] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~6_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [3]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[3] .is_wysiwyg = "true";
+defparam \timer|count[3] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~8 (
+// Equation(s):
+// \timer|Add0~8_combout  = (\timer|count [4] & (\timer|Add0~7  $ (GND))) # (!\timer|count [4] & (!\timer|Add0~7  & VCC))
+// \timer|Add0~9  = CARRY((\timer|count [4] & !\timer|Add0~7 ))
+
+	.dataa(\timer|count [4]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~7 ),
+	.combout(\timer|Add0~8_combout ),
+	.cout(\timer|Add0~9 ));
+// synopsys translate_off
+defparam \timer|Add0~8 .lut_mask = 16'hA50A;
+defparam \timer|Add0~8 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[4] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~8_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [4]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[4] .is_wysiwyg = "true";
+defparam \timer|count[4] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~10 (
+// Equation(s):
+// \timer|Add0~10_combout  = (\timer|count [5] & (!\timer|Add0~9 )) # (!\timer|count [5] & ((\timer|Add0~9 ) # (GND)))
+// \timer|Add0~11  = CARRY((!\timer|Add0~9 ) # (!\timer|count [5]))
+
+	.dataa(\timer|count [5]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~9 ),
+	.combout(\timer|Add0~10_combout ),
+	.cout(\timer|Add0~11 ));
+// synopsys translate_off
+defparam \timer|Add0~10 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~10 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~6 (
+// Equation(s):
+// \timer|count~6_combout  = (\timer|Add0~10_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~10_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~6_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~6 .lut_mask = 16'h00AA;
+defparam \timer|count~6 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[5] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~6_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [5]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[5] .is_wysiwyg = "true";
+defparam \timer|count[5] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~12 (
+// Equation(s):
+// \timer|Add0~12_combout  = (\timer|count [6] & (\timer|Add0~11  $ (GND))) # (!\timer|count [6] & (!\timer|Add0~11  & VCC))
+// \timer|Add0~13  = CARRY((\timer|count [6] & !\timer|Add0~11 ))
+
+	.dataa(\timer|count [6]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~11 ),
+	.combout(\timer|Add0~12_combout ),
+	.cout(\timer|Add0~13 ));
+// synopsys translate_off
+defparam \timer|Add0~12 .lut_mask = 16'hA50A;
+defparam \timer|Add0~12 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[6] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~12_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [6]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[6] .is_wysiwyg = "true";
+defparam \timer|count[6] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~14 (
+// Equation(s):
+// \timer|Add0~14_combout  = (\timer|count [7] & (!\timer|Add0~13 )) # (!\timer|count [7] & ((\timer|Add0~13 ) # (GND)))
+// \timer|Add0~15  = CARRY((!\timer|Add0~13 ) # (!\timer|count [7]))
+
+	.dataa(\timer|count [7]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~13 ),
+	.combout(\timer|Add0~14_combout ),
+	.cout(\timer|Add0~15 ));
+// synopsys translate_off
+defparam \timer|Add0~14 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~14 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[7] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~14_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [7]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[7] .is_wysiwyg = "true";
+defparam \timer|count[7] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~16 (
+// Equation(s):
+// \timer|Add0~16_combout  = (\timer|count [8] & (\timer|Add0~15  $ (GND))) # (!\timer|count [8] & (!\timer|Add0~15  & VCC))
+// \timer|Add0~17  = CARRY((\timer|count [8] & !\timer|Add0~15 ))
+
+	.dataa(\timer|count [8]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~15 ),
+	.combout(\timer|Add0~16_combout ),
+	.cout(\timer|Add0~17 ));
+// synopsys translate_off
+defparam \timer|Add0~16 .lut_mask = 16'hA50A;
+defparam \timer|Add0~16 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~5 (
+// Equation(s):
+// \timer|count~5_combout  = (\timer|Add0~16_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~16_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~5_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~5 .lut_mask = 16'h00AA;
+defparam \timer|count~5 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[8] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~5_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [8]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[8] .is_wysiwyg = "true";
+defparam \timer|count[8] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~18 (
+// Equation(s):
+// \timer|Add0~18_combout  = (\timer|count [9] & (!\timer|Add0~17 )) # (!\timer|count [9] & ((\timer|Add0~17 ) # (GND)))
+// \timer|Add0~19  = CARRY((!\timer|Add0~17 ) # (!\timer|count [9]))
+
+	.dataa(\timer|count [9]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~17 ),
+	.combout(\timer|Add0~18_combout ),
+	.cout(\timer|Add0~19 ));
+// synopsys translate_off
+defparam \timer|Add0~18 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~18 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[9] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~18_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [9]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[9] .is_wysiwyg = "true";
+defparam \timer|count[9] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~20 (
+// Equation(s):
+// \timer|Add0~20_combout  = (\timer|count [10] & (\timer|Add0~19  $ (GND))) # (!\timer|count [10] & (!\timer|Add0~19  & VCC))
+// \timer|Add0~21  = CARRY((\timer|count [10] & !\timer|Add0~19 ))
+
+	.dataa(\timer|count [10]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~19 ),
+	.combout(\timer|Add0~20_combout ),
+	.cout(\timer|Add0~21 ));
+// synopsys translate_off
+defparam \timer|Add0~20 .lut_mask = 16'hA50A;
+defparam \timer|Add0~20 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[10] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~20_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [10]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[10] .is_wysiwyg = "true";
+defparam \timer|count[10] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~22 (
+// Equation(s):
+// \timer|Add0~22_combout  = (\timer|count [11] & (!\timer|Add0~21 )) # (!\timer|count [11] & ((\timer|Add0~21 ) # (GND)))
+// \timer|Add0~23  = CARRY((!\timer|Add0~21 ) # (!\timer|count [11]))
+
+	.dataa(\timer|count [11]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~21 ),
+	.combout(\timer|Add0~22_combout ),
+	.cout(\timer|Add0~23 ));
+// synopsys translate_off
+defparam \timer|Add0~22 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~22 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[11] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~22_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [11]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[11] .is_wysiwyg = "true";
+defparam \timer|count[11] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~24 (
+// Equation(s):
+// \timer|Add0~24_combout  = (\timer|count [12] & (\timer|Add0~23  $ (GND))) # (!\timer|count [12] & (!\timer|Add0~23  & VCC))
+// \timer|Add0~25  = CARRY((\timer|count [12] & !\timer|Add0~23 ))
+
+	.dataa(\timer|count [12]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~23 ),
+	.combout(\timer|Add0~24_combout ),
+	.cout(\timer|Add0~25 ));
+// synopsys translate_off
+defparam \timer|Add0~24 .lut_mask = 16'hA50A;
+defparam \timer|Add0~24 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[12] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~24_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [12]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[12] .is_wysiwyg = "true";
+defparam \timer|count[12] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~26 (
+// Equation(s):
+// \timer|Add0~26_combout  = (\timer|count [13] & (!\timer|Add0~25 )) # (!\timer|count [13] & ((\timer|Add0~25 ) # (GND)))
+// \timer|Add0~27  = CARRY((!\timer|Add0~25 ) # (!\timer|count [13]))
+
+	.dataa(\timer|count [13]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~25 ),
+	.combout(\timer|Add0~26_combout ),
+	.cout(\timer|Add0~27 ));
+// synopsys translate_off
+defparam \timer|Add0~26 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~26 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~4 (
+// Equation(s):
+// \timer|count~4_combout  = (\timer|Add0~26_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~26_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~4_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~4 .lut_mask = 16'h00AA;
+defparam \timer|count~4 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[13] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~4_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [13]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[13] .is_wysiwyg = "true";
+defparam \timer|count[13] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~28 (
+// Equation(s):
+// \timer|Add0~28_combout  = (\timer|count [14] & (\timer|Add0~27  $ (GND))) # (!\timer|count [14] & (!\timer|Add0~27  & VCC))
+// \timer|Add0~29  = CARRY((\timer|count [14] & !\timer|Add0~27 ))
+
+	.dataa(\timer|count [14]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~27 ),
+	.combout(\timer|Add0~28_combout ),
+	.cout(\timer|Add0~29 ));
+// synopsys translate_off
+defparam \timer|Add0~28 .lut_mask = 16'hA50A;
+defparam \timer|Add0~28 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \timer|count[14] (
+	.clk(\clk~input_o ),
+	.d(\timer|Add0~28_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [14]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[14] .is_wysiwyg = "true";
+defparam \timer|count[14] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~30 (
+// Equation(s):
+// \timer|Add0~30_combout  = (\timer|count [15] & (!\timer|Add0~29 )) # (!\timer|count [15] & ((\timer|Add0~29 ) # (GND)))
+// \timer|Add0~31  = CARRY((!\timer|Add0~29 ) # (!\timer|count [15]))
+
+	.dataa(\timer|count [15]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~29 ),
+	.combout(\timer|Add0~30_combout ),
+	.cout(\timer|Add0~31 ));
+// synopsys translate_off
+defparam \timer|Add0~30 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~30 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~3 (
+// Equation(s):
+// \timer|count~3_combout  = (\timer|Add0~30_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~30_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~3_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~3 .lut_mask = 16'h00AA;
+defparam \timer|count~3 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[15] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~3_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [15]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[15] .is_wysiwyg = "true";
+defparam \timer|count[15] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~32 (
+// Equation(s):
+// \timer|Add0~32_combout  = (\timer|count [16] & (\timer|Add0~31  $ (GND))) # (!\timer|count [16] & (!\timer|Add0~31  & VCC))
+// \timer|Add0~33  = CARRY((\timer|count [16] & !\timer|Add0~31 ))
+
+	.dataa(\timer|count [16]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~31 ),
+	.combout(\timer|Add0~32_combout ),
+	.cout(\timer|Add0~33 ));
+// synopsys translate_off
+defparam \timer|Add0~32 .lut_mask = 16'hA50A;
+defparam \timer|Add0~32 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~2 (
+// Equation(s):
+// \timer|count~2_combout  = (\timer|Add0~32_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~32_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~2_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~2 .lut_mask = 16'h00AA;
+defparam \timer|count~2 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[16] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~2_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [16]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[16] .is_wysiwyg = "true";
+defparam \timer|count[16] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~34 (
+// Equation(s):
+// \timer|Add0~34_combout  = (\timer|count [17] & (!\timer|Add0~33 )) # (!\timer|count [17] & ((\timer|Add0~33 ) # (GND)))
+// \timer|Add0~35  = CARRY((!\timer|Add0~33 ) # (!\timer|count [17]))
+
+	.dataa(\timer|count [17]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\timer|Add0~33 ),
+	.combout(\timer|Add0~34_combout ),
+	.cout(\timer|Add0~35 ));
+// synopsys translate_off
+defparam \timer|Add0~34 .lut_mask = 16'h5A5F;
+defparam \timer|Add0~34 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~1 (
+// Equation(s):
+// \timer|count~1_combout  = (\timer|Add0~34_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~34_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~1_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~1 .lut_mask = 16'h00AA;
+defparam \timer|count~1 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[17] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~1_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [17]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[17] .is_wysiwyg = "true";
+defparam \timer|count[17] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Add0~36 (
+// Equation(s):
+// \timer|Add0~36_combout  = \timer|count [18] $ (!\timer|Add0~35 )
+
+	.dataa(\timer|count [18]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(gnd),
+	.cin(\timer|Add0~35 ),
+	.combout(\timer|Add0~36_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Add0~36 .lut_mask = 16'hA5A5;
+defparam \timer|Add0~36 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|count~0 (
+// Equation(s):
+// \timer|count~0_combout  = (\timer|Add0~36_combout  & !\timer|Equal0~5_combout )
+
+	.dataa(\timer|Add0~36_combout ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(\timer|Equal0~5_combout ),
+	.cin(gnd),
+	.combout(\timer|count~0_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|count~0 .lut_mask = 16'h00AA;
+defparam \timer|count~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \timer|count[18] (
+	.clk(\clk~input_o ),
+	.d(\timer|count~0_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\timer|count [18]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \timer|count[18] .is_wysiwyg = "true";
+defparam \timer|count[18] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Equal0~0 (
+// Equation(s):
+// \timer|Equal0~0_combout  = (\timer|count [0] & (\timer|count [18] & (\timer|count [17] & \timer|count [16])))
+
+	.dataa(\timer|count [0]),
+	.datab(\timer|count [18]),
+	.datac(\timer|count [17]),
+	.datad(\timer|count [16]),
+	.cin(gnd),
+	.combout(\timer|Equal0~0_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Equal0~0 .lut_mask = 16'h8000;
+defparam \timer|Equal0~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Equal0~1 (
+// Equation(s):
+// \timer|Equal0~1_combout  = (\timer|count [15] & (\timer|count [13] & (!\timer|count [14] & !\timer|count [12])))
+
+	.dataa(\timer|count [15]),
+	.datab(\timer|count [13]),
+	.datac(\timer|count [14]),
+	.datad(\timer|count [12]),
+	.cin(gnd),
+	.combout(\timer|Equal0~1_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Equal0~1 .lut_mask = 16'h0008;
+defparam \timer|Equal0~1 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Equal0~2 (
+// Equation(s):
+// \timer|Equal0~2_combout  = (\timer|count [8] & (!\timer|count [11] & (!\timer|count [10] & !\timer|count [9])))
+
+	.dataa(\timer|count [8]),
+	.datab(\timer|count [11]),
+	.datac(\timer|count [10]),
+	.datad(\timer|count [9]),
+	.cin(gnd),
+	.combout(\timer|Equal0~2_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Equal0~2 .lut_mask = 16'h0002;
+defparam \timer|Equal0~2 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Equal0~3 (
+// Equation(s):
+// \timer|Equal0~3_combout  = (\timer|count [4] & (!\timer|count [7] & (!\timer|count [6] & !\timer|count [5])))
+
+	.dataa(\timer|count [4]),
+	.datab(\timer|count [7]),
+	.datac(\timer|count [6]),
+	.datad(\timer|count [5]),
+	.cin(gnd),
+	.combout(\timer|Equal0~3_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Equal0~3 .lut_mask = 16'h0002;
+defparam \timer|Equal0~3 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Equal0~4 (
+// Equation(s):
+// \timer|Equal0~4_combout  = (\timer|Equal0~0_combout  & (\timer|Equal0~1_combout  & (\timer|Equal0~2_combout  & \timer|Equal0~3_combout )))
+
+	.dataa(\timer|Equal0~0_combout ),
+	.datab(\timer|Equal0~1_combout ),
+	.datac(\timer|Equal0~2_combout ),
+	.datad(\timer|Equal0~3_combout ),
+	.cin(gnd),
+	.combout(\timer|Equal0~4_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Equal0~4 .lut_mask = 16'h8000;
+defparam \timer|Equal0~4 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \timer|Equal0~5 (
+// Equation(s):
+// \timer|Equal0~5_combout  = (\timer|count [3] & (\timer|count [2] & (\timer|count [1] & \timer|Equal0~4_combout )))
+
+	.dataa(\timer|count [3]),
+	.datab(\timer|count [2]),
+	.datac(\timer|count [1]),
+	.datad(\timer|Equal0~4_combout ),
+	.cin(gnd),
+	.combout(\timer|Equal0~5_combout ),
+	.cout());
+// synopsys translate_off
+defparam \timer|Equal0~5 .lut_mask = 16'h8000;
+defparam \timer|Equal0~5 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_io_ibuf \s1~input (
+	.i(s1),
+	.ibar(gnd),
+	.o(\s1~input_o ));
+// synopsys translate_off
+defparam \s1~input .bus_hold = "false";
+defparam \s1~input .simulate_z_as = "z";
+// synopsys translate_on
+
+cycloneive_lcell_comb \keys|meta[0]~0 (
+// Equation(s):
+// \keys|meta[0]~0_combout  = !\s1~input_o 
+
+	.dataa(\s1~input_o ),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(gnd),
+	.cin(gnd),
+	.combout(\keys|meta[0]~0_combout ),
+	.cout());
+// synopsys translate_off
+defparam \keys|meta[0]~0 .lut_mask = 16'h5555;
+defparam \keys|meta[0]~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \keys|meta[0] (
+	.clk(\clk~input_o ),
+	.d(\keys|meta[0]~0_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\keys|meta [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \keys|meta[0] .is_wysiwyg = "true";
+defparam \keys|meta[0] .power_up = "low";
+// synopsys translate_on
+
+dffeas \keys|sync[0] (
+	.clk(\clk~input_o ),
+	.d(\keys|meta [0]),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\keys|sync [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \keys|sync[0] .is_wysiwyg = "true";
+defparam \keys|sync[0] .power_up = "low";
+// synopsys translate_on
+
+dffeas \keys|prev1[0] (
+	.clk(\clk~input_o ),
+	.d(\keys|sync [0]),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\timer|Equal0~5_combout ),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\keys|prev1 [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \keys|prev1[0] .is_wysiwyg = "true";
+defparam \keys|prev1[0] .power_up = "low";
+// synopsys translate_on
+
+dffeas \keys|prev2[0] (
+	.clk(\clk~input_o ),
+	.d(\keys|prev1 [0]),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\timer|Equal0~5_combout ),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\keys|prev2 [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \keys|prev2[0] .is_wysiwyg = "true";
+defparam \keys|prev2[0] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \keys|stable~0 (
+// Equation(s):
+// \keys|stable~0_combout  = (\keys|sync [0] & ((\keys|stable [0]) # ((\keys|prev1 [0] & \keys|prev2 [0])))) # (!\keys|sync [0] & (\keys|stable [0] & ((\keys|prev1 [0]) # (\keys|prev2 [0]))))
+
+	.dataa(\keys|sync [0]),
+	.datab(\keys|prev1 [0]),
+	.datac(\keys|prev2 [0]),
+	.datad(\keys|stable [0]),
+	.cin(gnd),
+	.combout(\keys|stable~0_combout ),
+	.cout());
+// synopsys translate_off
+defparam \keys|stable~0 .lut_mask = 16'hFE80;
+defparam \keys|stable~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \keys|stable[0] (
+	.clk(\clk~input_o ),
+	.d(\keys|stable~0_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\timer|Equal0~5_combout ),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\keys|stable [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \keys|stable[0] .is_wysiwyg = "true";
+defparam \keys|stable[0] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \keys|down~0 (
+// Equation(s):
+// \keys|down~0_combout  = (\keys|sync [0] & (\keys|prev1 [0] & (\keys|prev2 [0] & !\keys|stable [0])))
+
+	.dataa(\keys|sync [0]),
+	.datab(\keys|prev1 [0]),
+	.datac(\keys|prev2 [0]),
+	.datad(\keys|stable [0]),
+	.cin(gnd),
+	.combout(\keys|down~0_combout ),
+	.cout());
+// synopsys translate_off
+defparam \keys|down~0 .lut_mask = 16'h0080;
+defparam \keys|down~0 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+cycloneive_lcell_comb \keys|down~1 (
+// Equation(s):
+// \keys|down~1_combout  = (\timer|Equal0~5_combout  & \keys|down~0_combout )
+
+	.dataa(\timer|Equal0~5_combout ),
+	.datab(\keys|down~0_combout ),
+	.datac(gnd),
+	.datad(gnd),
+	.cin(gnd),
+	.combout(\keys|down~1_combout ),
+	.cout());
+// synopsys translate_off
+defparam \keys|down~1 .lut_mask = 16'h8888;
+defparam \keys|down~1 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \keys|down[0] (
+	.clk(\clk~input_o ),
+	.d(\keys|down~1_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(\keys|down [0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \keys|down[0] .is_wysiwyg = "true";
+defparam \keys|down[0] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[0]~7 (
+// Equation(s):
+// \count[0]~7_combout  = count[0] $ (\keys|down [0])
+
+	.dataa(gnd),
+	.datab(gnd),
+	.datac(count[0]),
+	.datad(\keys|down [0]),
+	.cin(gnd),
+	.combout(\count[0]~7_combout ),
+	.cout());
+// synopsys translate_off
+defparam \count[0]~7 .lut_mask = 16'h0FF0;
+defparam \count[0]~7 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \count[0] (
+	.clk(\clk~input_o ),
+	.d(\count[0]~7_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(vcc),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[0]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[0] .is_wysiwyg = "true";
+defparam \count[0] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[1]~8 (
+// Equation(s):
+// \count[1]~8_combout  = (count[1] & (count[0] $ (VCC))) # (!count[1] & (count[0] & VCC))
+// \count[1]~9  = CARRY((count[1] & count[0]))
+
+	.dataa(count[1]),
+	.datab(count[0]),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(gnd),
+	.combout(\count[1]~8_combout ),
+	.cout(\count[1]~9 ));
+// synopsys translate_off
+defparam \count[1]~8 .lut_mask = 16'h6688;
+defparam \count[1]~8 .sum_lutc_input = "datac";
+// synopsys translate_on
+
+dffeas \count[1] (
+	.clk(\clk~input_o ),
+	.d(\count[1]~8_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[1]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[1] .is_wysiwyg = "true";
+defparam \count[1] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[2]~10 (
+// Equation(s):
+// \count[2]~10_combout  = (count[2] & (!\count[1]~9 )) # (!count[2] & ((\count[1]~9 ) # (GND)))
+// \count[2]~11  = CARRY((!\count[1]~9 ) # (!count[2]))
+
+	.dataa(count[2]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\count[1]~9 ),
+	.combout(\count[2]~10_combout ),
+	.cout(\count[2]~11 ));
+// synopsys translate_off
+defparam \count[2]~10 .lut_mask = 16'h5A5F;
+defparam \count[2]~10 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \count[2] (
+	.clk(\clk~input_o ),
+	.d(\count[2]~10_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[2]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[2] .is_wysiwyg = "true";
+defparam \count[2] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[3]~12 (
+// Equation(s):
+// \count[3]~12_combout  = (count[3] & (\count[2]~11  $ (GND))) # (!count[3] & (!\count[2]~11  & VCC))
+// \count[3]~13  = CARRY((count[3] & !\count[2]~11 ))
+
+	.dataa(count[3]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\count[2]~11 ),
+	.combout(\count[3]~12_combout ),
+	.cout(\count[3]~13 ));
+// synopsys translate_off
+defparam \count[3]~12 .lut_mask = 16'hA50A;
+defparam \count[3]~12 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \count[3] (
+	.clk(\clk~input_o ),
+	.d(\count[3]~12_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[3]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[3] .is_wysiwyg = "true";
+defparam \count[3] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[4]~14 (
+// Equation(s):
+// \count[4]~14_combout  = (count[4] & (!\count[3]~13 )) # (!count[4] & ((\count[3]~13 ) # (GND)))
+// \count[4]~15  = CARRY((!\count[3]~13 ) # (!count[4]))
+
+	.dataa(count[4]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\count[3]~13 ),
+	.combout(\count[4]~14_combout ),
+	.cout(\count[4]~15 ));
+// synopsys translate_off
+defparam \count[4]~14 .lut_mask = 16'h5A5F;
+defparam \count[4]~14 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \count[4] (
+	.clk(\clk~input_o ),
+	.d(\count[4]~14_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[4]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[4] .is_wysiwyg = "true";
+defparam \count[4] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[5]~16 (
+// Equation(s):
+// \count[5]~16_combout  = (count[5] & (\count[4]~15  $ (GND))) # (!count[5] & (!\count[4]~15  & VCC))
+// \count[5]~17  = CARRY((count[5] & !\count[4]~15 ))
+
+	.dataa(count[5]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\count[4]~15 ),
+	.combout(\count[5]~16_combout ),
+	.cout(\count[5]~17 ));
+// synopsys translate_off
+defparam \count[5]~16 .lut_mask = 16'hA50A;
+defparam \count[5]~16 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \count[5] (
+	.clk(\clk~input_o ),
+	.d(\count[5]~16_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[5]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[5] .is_wysiwyg = "true";
+defparam \count[5] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[6]~18 (
+// Equation(s):
+// \count[6]~18_combout  = (count[6] & (!\count[5]~17 )) # (!count[6] & ((\count[5]~17 ) # (GND)))
+// \count[6]~19  = CARRY((!\count[5]~17 ) # (!count[6]))
+
+	.dataa(count[6]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(vcc),
+	.cin(\count[5]~17 ),
+	.combout(\count[6]~18_combout ),
+	.cout(\count[6]~19 ));
+// synopsys translate_off
+defparam \count[6]~18 .lut_mask = 16'h5A5F;
+defparam \count[6]~18 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \count[6] (
+	.clk(\clk~input_o ),
+	.d(\count[6]~18_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[6]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[6] .is_wysiwyg = "true";
+defparam \count[6] .power_up = "low";
+// synopsys translate_on
+
+cycloneive_lcell_comb \count[7]~20 (
+// Equation(s):
+// \count[7]~20_combout  = count[7] $ (!\count[6]~19 )
+
+	.dataa(count[7]),
+	.datab(gnd),
+	.datac(gnd),
+	.datad(gnd),
+	.cin(\count[6]~19 ),
+	.combout(\count[7]~20_combout ),
+	.cout());
+// synopsys translate_off
+defparam \count[7]~20 .lut_mask = 16'hA5A5;
+defparam \count[7]~20 .sum_lutc_input = "cin";
+// synopsys translate_on
+
+dffeas \count[7] (
+	.clk(\clk~input_o ),
+	.d(\count[7]~20_combout ),
+	.asdata(vcc),
+	.clrn(\rst_n~input_o ),
+	.aload(gnd),
+	.sclr(gnd),
+	.sload(gnd),
+	.ena(\keys|down [0]),
+	.devclrn(devclrn),
+	.devpor(devpor),
+	.q(count[7]),
+	.prn(vcc));
+// synopsys translate_off
+defparam \count[7] .is_wysiwyg = "true";
+defparam \count[7] .power_up = "low";
+// synopsys translate_on
+
+assign led[0] = \led[0]~output_o ;
+
+assign led[1] = \led[1]~output_o ;
+
+assign led[2] = \led[2]~output_o ;
+
+assign led[3] = \led[3]~output_o ;
+
+assign led[4] = \led[4]~output_o ;
+
+assign led[5] = \led[5]~output_o ;
+
+assign led[6] = \led[6]~output_o ;
+
+assign led[7] = \led[7]~output_o ;
+
+endmodule
