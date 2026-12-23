@@ -4,7 +4,9 @@
 
 ## 打开方式
 
-- 双击 [CT137A-离线实验台.html](CT137A-离线实验台.html)。整套示例已打包，不需要 Node、Quartus 或网络。
+- [在线实验台](https://lanqiao-fpga-lab.netlify.app/) · [GitHub Pages 备用地址](https://zuoliangyu.github.io/lanqiao-fpga-lab/) · [左岚的站点导航](https://zuoliangyu.netlify.app/)
+
+- 离线使用时，在项目根目录执行 `npm run offline`，再双击生成的 `CT137A-离线实验台.html`。整套示例已打包，不需要 Node、Quartus 或网络。
 - 也可以双击 start.cmd 或用 npm start 启动本地服务，然后访问 http://127.0.0.1:8138/ 。服务只监听本机。直接从文件系统打开时请用根目录离线文件，site 目录需通过 HTTP 提供。
 - 面向电脑浏览器，建议使用最新 Chrome 或 Edge，窗口宽度至少 1280 像素。
 - 学生独立完成设计后，点击“上传 .vo ↑”或拖入 Quartus 导出的 .vo 功能网表（最大 8 MB）。无需上传代码或安装浏览器扩展。没有 .vo 时请看 [Quartus 导出指南](EXPORT.md)。不能直接导入 .sof、.pof、.rbf 或 Verilog 源码。
@@ -58,8 +60,12 @@
 
 标称主频与实际运行速度分开显示。较大电路走完 1 秒仿真时间可能需要数十秒。用户已确认原课程代码做过实板验证，本项目的结果仅记录这次软件验证。见 [验证记录](VALIDATION.md)。
 
+## 发布
+
+主分支更新 site 目录后，GitHub Actions 将静态文件部署到 GitHub Pages 和 Netlify。Netlify 的站点标识及令牌通过仓库 Actions Secrets 中的 NETLIFY_SITE_ID 和 NETLIFY_AUTH_TOKEN 配置。
+
 ## 维护
 
 site/engine.js 解析连接，site/fast.js 仅重算变化信号的下游。site/devices.js 和 site/instruments.js 连接外设。site/worker.js 在后台执行。site/check.js 只用于独立的自检用例。修改站点后执行 npm run offline 更新单文件版。正常使用无需安装 npm 依赖。
 
-网表保留 Intel 许可说明，文件头标注 ModelSim (Verilog) 用途。此包供本地技术验证，未发布到外部网站。公开部署或分发前需核对适用的 Quartus、IP 许可和课程素材权属。
+网表保留 Intel 许可说明，文件头标注 ModelSim (Verilog) 用途。本项目用于课程技术验证。使用和分发前需核对适用的 Quartus、IP 许可和课程素材权属。
