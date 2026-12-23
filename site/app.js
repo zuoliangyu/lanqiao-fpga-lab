@@ -11,18 +11,12 @@ function tell(msg=''){$('alert').textContent=msg;$('alert').hidden=!msg}
 const send=(op,fields={})=>current?.postMessage({op,...fields});
 const step=n=>send('step',{n});
 const hardware=controller($,send,step,byte);
-const categories=Array.from($('categories').children);
-function selectGroup(group){
-  categories.forEach((b,i)=>b.setAttribute('aria-pressed',String(group===i)));
-  nav.forEach((b,i)=>b.hidden=groupOf(i+1)!==group);
-  $('samples').scrollTop=0
-}
-const nav=samples.map(([label],i)=>{
-  const btn=document.createElement('button');btn.innerHTML='<span>'+lessonId(i+1)+'</span>'+label;
-  btn.onclick=()=>openNet(i+1);$('samples').append(btn);return btn
+let activeNo=0;
+const groups=['基础模块','考点精讲','历届真题'].map(name=>{
+  const g=document.createElement('optgroup');g.label=name;$('samples').append(g);return g
 });
-categories.forEach((b,i)=>b.onclick=()=>selectGroup(i));
-selectGroup(0);
+for(const [i,[label]] of samples.entries())groups[groupOf(i+1)].append(new Option(lessonId(i+1)+'　'+label,i+1));
+$('samples').onchange=()=>openNet(Number($('samples').value));
 let activeText='',checkJob;
 for(const [i,a] of samples.entries())$('target').add(new Option(lessonId(i+1)+' '+a[0],i+1));
 function cancelCheck(){
@@ -68,16 +62,16 @@ $('listen').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden){listen=false;audioLevel()}});
 function configure(info,name,no){
-  const {inputs,outputs,ff,lut}=info;
+  const {lut,ff}=info;
 
-  if(no&&nav[no-1].hidden)selectGroup(groupOf(no));
-  nav.forEach((b,i)=>b.setAttribute('aria-current',i+1===no?'true':'false'));
+  activeNo=no;$('samples').value=no;
+  document.querySelector('.guide').hidden=false;
   $('filename').textContent=name;
   $('stats').textContent=lut+' LUT　·　'+ff+' 触发器'+(info.ram?' · '+info.ram+' RAM':'');
   $('title').textContent=no?samples[no-1][1]:'本地导入';
   $('guide').textContent=no?samples[no-1][2]:'按实际端口连接对应外设。请对照课程 QSF 核对位序与极性。';
   hardware.attach(info,no);
-  $('clock').textContent=ff?'50 MHz':'—';
+
   $('hex').checked=false;$('pending').textContent='';
   listen=false;audioLevel()
 }
@@ -95,9 +89,9 @@ function draw(){if(frame)$('cursor').textContent=paint($('chart'),frame,cursorX)
 function update(f){
   frame=f;const {pins,cycles,info,instrument,mode}=f,busy=!!mode;
   clearStatus(f);
-  for(let el of [$('run'),$('go'),$('step'),$('amount'),$('toneStep'),$('experiment'),$('pulse'),...document.querySelectorAll('#presets button')])el.disabled=!info.ff||busy;
+  for(let el of [$('run'),$('go'),$('step'),$('amount'),...document.querySelectorAll('[data-ms]')])el.disabled=!info.ff||busy;
   $('reset').disabled=false;$('pause').disabled=!busy;
-  hardware.update(f);$('send').disabled=busy&&mode!=='run';
+  hardware.update(f);
   $('cycles').textContent=num(cycles);
   $('elapsed').textContent=cycles<50&&cycles?cycles*20+' ns':Number((cycles/50000).toFixed(5))+' ms';
   $('speed').textContent=f.rate>0?f.rate.toFixed(2)+' MHz':'—';
@@ -109,20 +103,20 @@ function update(f){
     $('value').textContent='COM '+digits.map((_,i)=>pins['wela['+i+']']===0?i+1:'').filter(Boolean).join(', ')
   }
   {
-    const bright=[];
+
     lamps.forEach((l,i)=>{
       const v=pins['led['+i+']']??pins['ld'+(i+1)];
       l.className='lamp'+(v===undefined?' na':v?'':' on');
-      if(v===0)bright.push('LD'+(i+1))
+
     });
-    if($('display').hidden)$('bits').textContent='led[0]' in pins?'led[7:0]　'+binary(bus('led'))+'　0x'+byte(bus('led')):'ld1' in pins?'ld1 = '+pins.ld1:'无 LED 端口';
-    if($('display').hidden)$('value').textContent=bright.length>4?bright.length+' 盏':bright.join(' · ')||'—'
+    $('ledInfo').textContent='led[0]' in pins?'led[7:0]　'+binary(bus('led'))+'　0x'+byte(bus('led')):'ld1' in pins?'ld1 = '+pins.ld1:'无 LED 端口';
+
   }
   if(info.outputs.includes('buzz')){$('hz').textContent=instrument.hz?Math.round(instrument.hz)+' Hz':'未检测到周期';audioLevel()}
   if(info.inputs.includes('uart_rx'))consoleText();
   $('interval').value=f.stride;$('interval').disabled=!info.ff;
   $('trigger').disabled=!info.ff;$('trigger').value=f.edge;
-  $('traceNote').textContent=f.freeze?'波形已冻结 · 清空可重新触发':f.edge?'等待或记录 '+f.channels[0]+' 边沿':info.ff?(f.stride===1?'逐拍采样 · 上升沿后电平':'采样间隔 '+Number((f.stride/50).toFixed(3))+' µs · 可能遗漏短脉冲'):'静态输出 · 无时钟沿';
+  $('traceNote').textContent=f.freeze?'波形已冻结 · 清空可重新触发':f.edge?'等待或记录 '+f.channels[0]+' 边沿':info.ff?(f.stride===1?'逐拍采样 · 上升沿后电平':'间隔 '+Number((f.stride/50).toFixed(3))+' µs · 采样波形'):'静态输出 · 无时钟沿';
   draw()
 }
 function workerFactory(){return new Worker(new URL('./worker.js',import.meta.url),{type:'module'})}
@@ -138,7 +132,7 @@ async function openNet(no,file){
   function fail(msg){
     candidate?.terminate();
     if(seq!==token)return;
-    tell(msg);if(frame)clearStatus(frame);else $('state').textContent='未载入'
+    $('samples').value=activeNo;tell(msg);if(frame)clearStatus(frame);else $('state').textContent='等待程序'
   }
   try{
     if(file&&(!/\.vo$/i.test(file.name)||file.size>8000000))throw Error('请载入不超过 8 MB 的 .vo 功能网表。SOF 文件不适用。');
@@ -173,7 +167,7 @@ $('step').onclick=()=>step(1);
 $('go').onclick=()=>{tell('');step(Number($('amount').value))};
 $('amount').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 for(let el of document.querySelectorAll('[data-ms]'))el.onclick=()=>step(+el.dataset.ms*50000);
-$('toneStep').onclick=()=>step(250000);
+
 $('serial').onsubmit=e=>{
   e.preventDefault();tell('');let text=$('tx').value;
   if($('hex').checked){
@@ -190,7 +184,7 @@ $('hex').onchange=()=>{
   $('tx').maxLength=$('hex').checked?95:32;consoleText()
 };
 $('clear').onclick=()=>send('clear');$('wipe').onclick=()=>send('wipe');
-$('address').onchange=()=>{if(frame)hardware.update(frame)};
+
 $('hold').addEventListener('change',()=>{if(frame)hardware.update(frame)});
 $('trigger').onchange=()=>send('trigger',{edge:$('trigger').value});
 $('bank').onchange=()=>send('bank',{bank:$('bank').value});
@@ -202,6 +196,4 @@ $('save').onclick=()=>{
 $('chart').onpointermove=e=>{cursorX=e.offsetX;draw()};$('chart').onpointerleave=()=>{cursorX=null;draw()};
 new ResizeObserver(draw).observe($('chart'));
 $('help').onclick=()=>$('manual').showModal();
-openNet(4);
-
-
+$('interval').value='1250';

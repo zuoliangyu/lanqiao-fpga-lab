@@ -24,90 +24,85 @@ export const lessonId=n=>n<12?String(n).padStart(3,'0'):n<17?'P00'+(n-11):'T00'+
 export const sampleFile=n=>(n<12?'lesson':'')+lessonId(n)+'.vo';
 export const groupOf=n=>n<12?0:n<17?1:2;
 export function controller($,send,step,byte){
-  let parts,keys=[],showMeter=false;
-  for(let a=0;a<256;a+=16)$('address').add(new Option('0x'+byte(a),a));
-  const pulse=i=>send('pulse',{index:i,ms:Number($('duration').value)});
-  $('pulse').onclick=()=>pulse(0);
+  let parts,showMeter=false;
+  const keys=Array.from({length:4},(_,i)=>{
+    const k=document.createElement('button');
+    k.id='s'+(i+1);k.innerHTML='<b>S'+(i+1)+'</b><small>PIN_'+(88+i)+'</small>';
+    k.onclick=()=>$('hold').checked?send('key',{index:i}):send('pulse',{index:i,ms:Number($('duration').value)});
+    k.disabled=true;$('keypad').append(k);return k
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('manual').open||e.target.closest('input,select,textarea'))return;
+    if(/^[1-4]$/.test(e.key))keys[Number(e.key)-1].click()
+  });
+  const cells=Array.from({length:256},(_,i)=>{
+    if(i%16===0){const b=document.createElement('b');b.textContent=byte(i);$('eeprom').append(b)}
+    const c=document.createElement('span');c.textContent='FF';c.title='0x'+byte(i);$('eeprom').append(c);return c
+  });
+  const faultControls=document.querySelectorAll('[data-addr]');
   $('hold').onchange=()=>{if(!$('hold').checked)send('release')};
-  $('adc').oninput=()=>{
-    const value=+$('adc').value;$('adcNum').value=value;send('adc',{value})
-  };
+  for(const e of faultControls)e.onchange=()=>send('disconnect',{addr:Number(e.dataset.addr),value:e.checked});
+  $('adc').oninput=()=>{const value=+$('adc').value;$('adcNum').value=value;send('adc',{value})};
   $('adcNum').onchange=()=>{
     if(!$('adcNum').value||!$('adcNum').validity.valid){$('adcNum').value=$('adc').value;return}
     $('adc').value=$('adcNum').value;$('adc').oninput()
   };
   $('applyADC').onclick=()=>step(500000);
-  $('setTime').onclick=()=>{
-    const s=$('rtc').value;
-    send('rtc',{value:s.length===5?s+':00':s});
-  };
-  function tab(id){
-    for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.pane===id));
-    for(const pane of ['analog','rtcPanel','sound','uart'])$(pane).hidden=pane!==id;
-    $('external').hidden=!['analog','rtcPanel'].includes(id)
-  }
-  for(const b of $('tabs').children)b.onclick=()=>tab(b.dataset.pane);
-  for(const e of document.querySelectorAll('[data-addr]'))e.onchange=()=>send('disconnect',{addr:Number(e.dataset.addr),value:e.checked});
+  $('setTime').onclick=()=>{const s=$('rtc').value;send('rtc',{value:s.length===5?s+':00':s})};
   function attach(info,no){
-    parts=board(info);
-    const {display,led,groups,iic,rtc,ram,flash,tone,uart}=parts;
-    const other=iic||rtc||ram||flash;
-    $('display').hidden=!display;$('leds').hidden=!led.length;
-    $('bits').parentElement.classList.toggle('dual',!!(display&&led.length));
-    $('outputName').textContent=display?(led.length?'数码管与指示灯':'八位数码管'):(led.length?'LED 指示灯':'输出端口');
-    $('outputHint').textContent=display?'最近 8 ms 扫描显示':'当前点亮';
-    $('polarity').textContent=display?'位选、段选均低有效':'低电平点亮　·　LD1 为最低位';
-    const banks=Object.entries(groups);
-    $('bank').replaceChildren(...banks.map(([v,o])=>new Option(o.label,v)));
-    $('bank').hidden=banks.length<2;
-    const features=[parts.keys.length?'按键输入':'',tone?'蜂鸣器':'',uart?'串口终端':'',other?'外设':''].filter(Boolean);
-    $('buttons').hidden=!parts.keys.length;$('standard').hidden=!!features.length;
-    $('sound').hidden=!tone;$('uart').hidden=!uart;$('external').hidden=!other;
-    $('analog').hidden=!iic;$('rtcPanel').hidden=!rtc;$('ramPanel').hidden=!ram;$('flashPanel').hidden=!flash;
-    $('perName').textContent=features.length>1?'外设与交互':features[0]||(info.ff?'时钟实验':'组合逻辑');
-    $('perTag').textContent=uart?'115200 · 8N1':parts.keys.length?'按键低有效':iic?'I²C':rtc?'DS1302':tone?'buzz':info.ff?'上升沿触发':'无时钟';
-    $('faults').open=false;
-    for(const e of document.querySelectorAll('[data-addr]'))e.checked=false;
-    $('tabs').hidden=!(uart&&iic&&rtc&&tone);
-    if(!$('tabs').hidden)tab('analog');
-    $('keypad').replaceChildren();
-    keys=parts.keys.map((pin,i)=>{
-      const k=document.createElement('button');
-      k.id='s'+(i+1);k.textContent='S'+(i+1);k.title=pin;
-      k.onclick=()=>$('hold').checked?send('key',{index:i}):pulse(i);
-      $('keypad').append(k);return k
-    });
+    parts=info?board(info):{groups:{},keys:[],led:[]};
+    const {display,groups,iic,rtc,tone,uart}=parts;
+    $('empty').hidden=!!display;$('display').hidden=!display;$('bits').hidden=!display;
+    if(info&&!display)$('empty').innerHTML='<strong>当前网表未连接数码管</strong><p>可在下方查看 LED，或在右栏观察端口电平</p>';
+    $('value').textContent=display?'扫描中':'COM1–COM8';
+    const options=Object.entries(groups).map(([v,o])=>new Option(o.label,v));
+    $('bank').replaceChildren(...(options.length?options:[new Option('未接入','')]));
+    $('bank').disabled=options.length<2;
+    $('trigger').value='';$('interval').value=1250;
+    const disable=(ids,on)=>{for(const id of ids)$(id).disabled=!on};
+    disable(['amount','go','step','run','interval','trigger'],info?.ff);
+    disable(['save','wipe'],info);
+    disable(['listen'],tone);
+    disable(['tx','send','hex','clear'],uart);
+    disable(['adc','adcNum','applyADC'],iic);
+    disable(['setTime','rtc'],rtc);
+    disable(['hold','duration'],parts.keys.length);
+    for(const b of document.querySelectorAll('[data-ms]'))b.disabled=!info?.ff;
+    for(const e of faultControls){e.checked=false;e.disabled=!iic}
+    $('faults').open=false;$('hold').checked=false;
+    $('duration').value=no>=12&&no<=16?12:no>16?25:50;
     showMeter=no===13;
-    const suggested=no>=12&&no<=16?12:no>16?25:50;
-    $('duration').value=suggested;$('hold').checked=false;
-    $('pulse').hidden=keys.length!==1;
-    $('address').value=no===11?0:240;$('storage').open=no===9;
-    $('tx').value=no===11?'hello':'A';$('tx').maxLength=32;
+    $('tx').value=uart?(no===11?'hello':'A'):'';$('tx').maxLength=32;
+    $('baud').textContent=uart?'115200 · 8N1':'未配置';
+    $('console').textContent=uart?'等待回显…':'等待 UART 输出…';
     $('rtc').value='12:34:56';$('adcNum').value=$('adc').value='128';
-    $('amount').value=no===13?50000000:no===12?37500000:display?400000:keys.length?1500001:uart?12500:tone?250000:12499999;
-    $('experiment').hidden=!info.ff;$('experiment').textContent=display?'推进 8 ms':'推进 250 ms';
-    $('experiment').onclick=()=>step(display?400000:12500000);
-    $('example').textContent=!info.ff?'当前输出不依赖时钟。更换网表后可直接比较电平。':display?'一轮扫描共 400,000 拍。复位后每次只走 1 ms，观察显示变化。':'250 ms 对应 12,500,000 个时钟周期。可暂停，也可只前进一个上升沿。';
+    $('adcValue').textContent=$('iicStats').textContent='未接入';
+    $('time').textContent='—:—:—';
+    $('ramValue').textContent=$('cmd').textContent=$('dac').textContent=$('hz').textContent='—';
+    $('flashValue').textContent=$('writes').textContent='';
+    $('amount').value=!info?1:no===13?50000000:no===12?37500000:display?400000:parts.keys.length?1500001:uart?12500:tone?250000:12499999;
+    for(const c of cells){c.textContent='FF';c.className=''}
   }
   function update(f){
     const {mode,held,probe,instrument:{devices:d}}=f;
     const busy=!!mode;
     keys.forEach((k,i)=>{
-      k.disabled=busy&&(mode!=='run'||f.remaining>0);
+      k.disabled=!parts.keys[i]||(busy&&(mode!=='run'||f.remaining>0));
       k.setAttribute('aria-pressed',String(!!(held&(1<<i))))
     });
-    $('hold').disabled=busy&&f.remaining>0;$('duration').disabled=(busy&&mode!=='run')||$('hold').checked;
-    $('keyHint').textContent=$('hold').checked?'点击锁定或松开，手动推进时钟。':'按下后自动松开并推进时钟。';
-    $('pulse').disabled=(busy&&(mode!=='run'||f.remaining>0))||!!held||$('hold').checked;
-    $('applyADC').disabled=busy;
+    $('hold').disabled=!parts.keys.length||(busy&&f.remaining>0);
+    $('duration').disabled=!parts.keys.length||(busy&&mode!=='run')||$('hold').checked;
+    $('applyADC').disabled=!parts.iic||busy;
+    $('send').disabled=!parts.uart||(busy&&mode!=='run');
     if(parts.iic){
       $('adcValue').textContent=d.adc+' / 255';
       if(document.activeElement!==$('adcNum'))$('adcNum').value=d.adc;
       if(document.activeElement!==$('adc'))$('adc').value=d.adc;
-      $('dac').textContent='DAC '+d.dac+' · '+(d.dac*3.3/256).toFixed(3)+' V（理想）';
-      $('iicStats').textContent='· 总线读 '+d.i2c.reads+' / 写 '+d.i2c.writes;
-      const at=+$('address').value;
-      $('eeprom').textContent=[at,at+8].map(a=>byte(a)+'　'+d.eeprom.slice(a,a+8).map(byte).join(' ')).join('\n')
+      $('dac').textContent=d.dac+' · '+(d.dac*3.3/256).toFixed(3)+' V（理想）';
+      $('iicStats').textContent='总线读 '+d.i2c.reads+' / 写 '+d.i2c.writes;
+      d.eeprom.forEach((value,i)=>{
+        if(cells[i].textContent!==byte(value)){cells[i].textContent=byte(value);cells[i].className=value===255?'':'used'}
+      })
     }
     if(parts.rtc)$('time').textContent=d.rtc;
     if(d.sram){
@@ -118,9 +113,10 @@ export function controller($,send,step,byte){
       $('cmd').textContent='命令 '+byte(d.flash.cmd);
       $('flashValue').textContent='ID '+d.flash.id+'　·　FFF000 测试值 '+d.flash.data
     }
-    $('meter').hidden=!(probe&&(parts.pulse||probe.hz||showMeter));
-    if(probe)$('meter').textContent=(parts.pulse?'P73':'LD1 低有效')+'　'+(probe.hz?Math.round(probe.hz)+' Hz　':'')+
-      (probe.duty==null?'等待完整周期':probe.duty.toFixed(1)+' %')+'　·　2 µs 采样';
+    $('pulseName').textContent=parts.pulse?'P73 脉冲输出':showMeter?'LD1 低有效':'脉冲输出';
+    $('meter').textContent=probe&&(parts.pulse||probe.hz||showMeter)?
+      (probe.hz?Math.round(probe.hz)+' Hz　':'')+(probe.duty==null?'等待完整周期':probe.duty.toFixed(1)+' %'):'—';
   }
+  attach(null,0);
   return {attach,update}
 }

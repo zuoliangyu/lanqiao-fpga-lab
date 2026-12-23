@@ -13,15 +13,17 @@ for(const offline of [false,true]){
  const txt=id=>page.locator('#'+id).innerText();
  const click=id=>page.click('#'+id);
  const wait=async(id,value)=>page.waitForFunction(([id,value])=>document.getElementById(id).innerText.includes(value),[id,value]);
- const load=async n=>{await page.locator('nav button').nth(n-1).click();await wait('filename','lesson00'+n+'.vo')};
+ const load=async n=>{await page.selectOption('#samples',String(n));await wait('filename','lesson00'+n+'.vo')};
  const advance=async n=>{await page.fill('#amount',String(n));await click('go')};
  try{
  await page.goto(offline?pathToFileURL(path.resolve('CT137A-离线实验台.html')).href:'http://127.0.0.1:8138');
- await wait('cycles','400,000');await wait('state','已暂停');
+ assert.equal(await txt('state'),'等待程序');assert(await page.isDisabled('#s1'));
+ if(!offline)await page.screenshot({path:'desktop.png',fullPage:true});
+ await load(4);await wait('cycles','400,000');await wait('state','已暂停');
  const digitMasks=await page.locator('#display svg g').evaluateAll(gs=>gs.map(g=>[...g.children].reduce((m,e,i)=>m|((e.getAttribute(i===7?'fill':'stroke')==='#9bf6cb')<<i),0)));
  assert.deepEqual(digitMasks,[6,91,79,230,109,125,7,127]);
- await page.selectOption('#bank','dula');await page.waitForTimeout(100);await click('experiment');await wait('cycles','800,000');
- await page.selectOption('#bank','wela');await click('reset');await wait('state','已就绪');await click('experiment');await wait('cycles','400,000');await wait('state','已暂停');
+ await page.selectOption('#bank','dula');await page.waitForTimeout(100);await click('go');await wait('cycles','800,000');
+ await page.selectOption('#bank','wela');await click('reset');await wait('state','已就绪');await click('go');await wait('cycles','400,000');await wait('state','已暂停');
  if(!offline){
   for(const [width,height] of [[1440,900],[1280,720],[1366,768],[1920,1080]]){
     await page.setViewportSize({width,height});await page.waitForTimeout(120);
@@ -30,13 +32,13 @@ for(const offline of [false,true]){
   }
   await page.setViewportSize({width:1440,height:900});
  }
- await load(1);await wait('bits','0xFE');assert(await page.isDisabled('#run'));
- await load(2);await advance(12499999);await wait('cycles','12,499,999');await wait('bits','0xFE');await click('step');await wait('bits','0xFD');
- await click('run');await page.waitForTimeout(160);await click('pause');await wait('state','已暂停');await click('reset');await wait('bits','0xFE');
- await load(3);await wait('bits','0xFF');await click('pulse');await wait('cycles','5,000,000');await wait('bits','0xFE');
+ await load(1);await wait('ledInfo','0xFE');assert(await page.isDisabled('#run'));
+ await load(2);await advance(12499999);await wait('cycles','12,499,999');await wait('ledInfo','0xFE');await click('step');await wait('ledInfo','0xFD');
+ await click('run');await page.waitForTimeout(160);await click('pause');await wait('state','已暂停');await click('reset');await wait('ledInfo','0xFE');
+ await load(3);await wait('ledInfo','0xFF');await page.keyboard.press('1');await wait('cycles','5,000,000');await wait('ledInfo','0xFE');
  await load(5);await wait('hz','1000 Hz');await wait('cycles','250,000');
- await load(6);await click('send');await wait('console','A');await wait('bits','0xBE');
- await page.check('#hex');await page.fill('#tx','00 FF 55 AA');await click('send');await wait('console','41 00 FF 55 AA');await wait('bits','0x55');
+ await load(6);await click('send');await wait('console','A');await wait('ledInfo','0xBE');
+ await page.check('#hex');await page.fill('#tx','00 FF 55 AA');await click('send');await wait('console','41 00 FF 55 AA');await wait('ledInfo','0x55');
  const download=page.waitForEvent('download');await click('save');
  const file=fs.readFileSync(await (await download).path(),'utf8');assert(file.includes('uart_tx')&&file.includes('uart_rx')&&file.includes('$enddefinitions'));
  await page.setInputFiles('#pick','site/samples/lesson002.vo');await wait('filename','lesson002.vo');await page.selectOption('#interval','1');await page.waitForTimeout(80);await advance(10);await wait('cursor','11 / 512');
