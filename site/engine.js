@@ -161,7 +161,12 @@ export function circuit(text, makeFast) {
     check(ramOutputs.has(net), '不支持的内部连接：'+alias);
     drive(alias); ids.set(alias,id(net));
   }
-  const clock = ids.get('clk');
+  // Infer the clock from the actual clock pins, not a particular RTL spelling.
+  const clocks=new Set([...regs.map(p=>ibufs.get(p.clk)),...ramDefs.map(({p})=>ibufs.get(p.clk0))]);
+  const clockName=clocks.size?[...clocks][0]:null;
+  check(!clocks.size||(clocks.size===1&&inputs.includes(clockName)&&!dual.includes(clockName)), '仅支持单个直连输入的上升沿时钟');
+  const resets=new Set(regs.map(p=>ibufs.get(p.clrn)).filter(Boolean));
+  const clock = ids.get(clockName);
   function dataId(s) {
     const index = id(s);
     check(index !== clock, '暂不支持时钟用作数据信号');
@@ -241,13 +246,13 @@ export function circuit(text, makeFast) {
     return names.reverse().map(ffSignal);
   }
   for (const {p,width,out} of ramDefs) {
-    check(ibufs.get(p.clk0)==='clk', 'M9K 必须使用同一个 clk');
+    check(ibufs.get(p.clk0)===clockName, 'M9K 必须使用同一个 clk');
     ram.push({we:ffSignal(p.portawe),addrA:vector(p.portaaddr,width),addrB:vector(p.portbaddr,width),
       di:vector(p.portadatain,1)[0],q:id(out),storage:new Uint8Array(1<<width)});
   }
   const knownQ = new Set(regs.map(r => r.q));
   for (const p of regs) {
-    check(ibufs.get(p.clk) === 'clk' && (ibufs.get(p.clrn) === 'rst_n' || knownQ.has(p.clrn) || p.clrn === 'vcc'), '仅支持 clk 上升沿及低有效异步清零：' + p.clrn);
+    check(ibufs.get(p.clk) === clockName && (ibufs.has(p.clrn) || knownQ.has(p.clrn) || p.clrn === 'vcc'), '仅支持 clk 上升沿及低有效异步清零：' + p.clrn);
     clear.push(id(p.clrn));
     ff.push(ffSignal(p.d),ffSignal(p.ena),id(p.q),ffSignal(p.sclr),ffSignal(p.sload),ffSignal(p.asdata));
   }
@@ -283,7 +288,7 @@ export function circuit(text, makeFast) {
   function reset() {
     v.fill(0); v[1]=1;
     for (const name of inputs) {
-      v[id(name)] = Number(name === 'rst_n' || name === 'uart_rx' || name === 'flash_miso' ||
+      v[id(name)] = Number(resets.has(name) || name === 'rst_n' || name === 'uart_rx' || name === 'flash_miso' ||
         dualMap.has(name) || /^s\d+$/.test(name) || /^key_in\[/.test(name));
     }
     for (const r of ram) r.storage.fill(0);
@@ -291,14 +296,14 @@ export function circuit(text, makeFast) {
     if (fast) fast.reset();
   }
   function set(name,value) {
-    check(inputs.includes(name) && name !== 'clk', '输入端口不支持手动驱动：' + name);
+    check(inputs.includes(name) && name !== clockName, '输入端口不支持手动驱动：' + name);
     check([0,1,true,false].includes(value), '引脚电平只能为 0 或 1');
     const i=id(name);
     if (v[i] === Number(value)) return;
     v[i]=Number(value);
     dirty=true;
     if (fast) fast.set(i);
-    else if (name==='rst_n' && !value) asyncClear();
+    else if (resets.has(name) && !value) asyncClear();
   }
   function address(bits) {
     let x=0;
@@ -341,7 +346,7 @@ export function circuit(text, makeFast) {
     settle();
     const p=fields.get(name);
     if (p) return v[p[1]] ^ p[2];
-    if (inputs.includes(name)) return v[id(name)];
+    if (ids.has(name)) return v[id(name)];
     throw Error('未知引脚：' + name);
   }
   function driving(name) {
@@ -351,5 +356,7 @@ export function circuit(text, makeFast) {
     return fields.has(name) ? pin(name) : null;
   }
   reset();
-  return {info:{inputs,outputs,inouts:dual,ff:regs.length,lut:lutCount,ram:ram.length},reset,set,advance,read,pin,driving};
+  const internal=[...ids.keys()].filter(name=>nets.has(name)&&!fields.has(name)&&!inputs.includes(name)&&!ibufs.has(name)&&!['gnd','vcc'].includes(name));
+  const catalog={clock:clockName,inputs,outputs,inouts:dual,internal};
+  return {catalog,info:{clock:clockName,inputs,outputs,inouts:dual,ff:regs.length,lut:lutCount,ram:ram.length},reset,set,advance,read,pin,driving};
 }

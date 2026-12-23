@@ -23,3 +23,7 @@
 各项检查可单独运行。npm run test:engine、test:instruments、test:devices、test:fast、test:course、test:advanced 分别对应解析、基础仪表、总线设备、加速一致性、课程自检和长按与真题用例。后四项也可直接 node tests/对应文件名.mjs。
 
 浏览器开发检查额外需要 playwright-core 与 Chrome。先运行 npm start。CHROME_PATH 指定浏览器可执行文件；若 playwright-core 不在项目搜索路径中，PLAYWRIGHT_PATH 指向模块目录。运行 npm run test:ui、npm run test:extended-ui 或 npm run test:layout。离线 HTML 自身不依赖开发工具。
+
+## 1.2 自定义信号
+
+tests/custom-ui.mjs 在本地 HTTP 和离线 HTML 下用独立 Quartus 18.1 工程导出的 testpins.vo 核对自定义时钟、按键与灯组接线、映射冲突、内部节点选择、方波、单次高脉冲、常量高低电平、复位和 VCD。8 拍方波计 4，3 拍脉冲后计 7，再常高 2 拍计 9，常低 4 拍仍为 9。另验证单独映射到 S3 时不会误启用 S1。18 讲自检及原有网页和离线交互检查通过。未增加外设种类。

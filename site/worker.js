@@ -1,17 +1,19 @@
+import {wireModel,Stimuli} from './wiring.js';
 import {selfCheck} from './check.js';
 import {circuit} from './engine.js';
 import {makeFast} from './fast.js';
 import {board} from './board.js';
 import {Instruments} from './instruments.js';
 
+let raw,stim,signalSet,custom=[],first=true;
 let model,io,parts,memory,channels,bank,stride,nextSample,timeline,held,mode,queue,pendingTimer;
 let baseline,begun,lastUpdate,rate=0,probe,edge,freeze,postTrigger;
-function init(text){
-  model=circuit(text,makeFast);
-  const {inputs,inouts}=model.info;
+function init(text,mapping){
+  raw=circuit(text,makeFast);
+  model=wireModel(raw,mapping);
+  signalSet=new Set([...raw.info.inputs,...raw.info.outputs,...raw.catalog.internal]);
+  signalSet.delete(raw.info.clock);
   parts=board(model.info);
-  const unknown=inputs.filter(x=>!['clk','rst_n','uart_rx','flash_miso',...parts.keys,...inouts].includes(x));
-  if(unknown.length)throw Error('尚未接入的输入：'+unknown.join(', '));
   memory={disconnected:new Set()};
   bank=Object.keys(parts.groups)[0];
   channels=parts.groups[bank].signals;
@@ -20,7 +22,7 @@ function init(text){
 }
 function sample(){
   if(freeze)return;
-  const word=channels.reduce((w,p,i)=>w|(model.pin(p)<<i),0);
+  const word=channels.reduce((w,p,i)=>w|((bank==='custom'?raw:model).pin(p)<<i),0);
   if(timeline.at(-1)?.[0]===io.time)timeline.pop();
   if(edge&&timeline.length&&postTrigger<0){
     const before=timeline.at(-1)[1]&1,after=word&1;
@@ -35,9 +37,9 @@ function clearTrace(trigger=''){
 }
 function reset(){
   clearTimeout(pendingTimer);pendingTimer=null;
-  model.reset();io=new Instruments(model,memory);
+  model.reset();stim=new Stimuli(model);io=new Instruments(model,memory);
   held=0;mode='';queue=[];rate=0;
-  for(const pin of parts.keys)model.set(pin,1);
+  parts.keys.forEach(pin=>model.set(pin,1));
   const pin=parts.pulse?'pulse_out':parts.led.includes('led[0]')&&parts.display?'led[0]':null;
   probe=pin?{pin,prev:0,rise:null,fall:null,hz:0,duty:null,next:0}:null;
   clearTrace();publish()
@@ -45,8 +47,8 @@ function reset(){
 function publish(){
   lastUpdate=performance.now();
   const rows=timeline.slice(-512);
-  self.postMessage({info:model.info,pins:model.read(),instrument:io.read(),cycles:io.time,mode,held,channels,stride,rows,rate,bank,edge,freeze,probe,
-    remaining:queue.reduce((s,x)=>s+x[0],0)});
+  self.postMessage({catalog:first?raw.catalog:undefined,stimuli:[...stim.active],info:model.info,pins:model.read(),instrument:io.read(),cycles:io.time,mode,held,channels,stride,rows,rate,bank,edge,freeze,probe,
+    remaining:queue.reduce((s,x)=>s+x[0],0)});first=false;
 }
 function setKeys(mask){
   parts.keys.forEach((pin,i)=>model.set(pin,1-((mask>>i)&1)));
@@ -70,8 +72,9 @@ function advance(n){
   const end=io.time+n;
   if(!edge&&nextSample+512*stride<=end)nextSample+=Math.floor((end-nextSample)/stride-511)*stride;
   while(io.time<end){
-    const until=Math.min(end,freeze?Infinity:nextSample,probe?probe.next:Infinity);
+    const until=Math.min(end,stim.next,freeze?Infinity:nextSample,probe?probe.next:Infinity);
     io.advance(until-io.time);
+    if(io.time===stim.next)stim.edge(io.time);
     if(io.time===nextSample){sample();nextSample+=stride}
     if(probe&&io.time===probe.next)measure()
   }
@@ -103,15 +106,23 @@ function tick(){
   }catch(e){stop();self.postMessage({error:e.message})}
 }
 function begin(kind,jobs){
-  if(mode||!model.info.ff)return;
+  if(mode||!model.info.timed)return;
   queue=jobs;mode=kind;baseline=io.time;begun=performance.now();rate=0;
   publish();pendingTimer=setTimeout(tick,0)
 }
 self.onmessage=({data:m})=>{
   try{
     switch(m.op){
-      case 'check':self.postMessage({result:selfCheck(m.text,m.lesson)});break;
-      case 'load':init(m.text);break;
+      case 'check':self.postMessage({result:selfCheck(m.text,m.lesson,m.mapping)});break;
+      case 'load':init(m.text,m.mapping);break;
+      case 'stim':
+        stim.apply(m.pin,m.kind,m.width,io.time);sample();publish();break;
+      case 'signals': {
+        const list=m.signals;
+        if(!Array.isArray(list)||!list.length||list.length>9||new Set(list).size!==list.length||list.some(p=>!signalSet.has(p)))
+          throw Error('请选择 1～9 个可观察信号');
+        custom=list;bank='custom';channels=custom;stride=1;clearTrace();publish();break;
+      }
       case 'reset':reset();break;
       case 'stop':stop();break;
       case 'run':begin('run',[]);break;
@@ -144,7 +155,7 @@ self.onmessage=({data:m})=>{
         if(!Number.isSafeInteger(m.n)||m.n<1||m.n>2500000)throw Error('无效采样间隔');
         stride=m.n;clearTrace(edge);publish();break;
       case 'bank': {
-        const group=parts.groups[m.bank];
+        const group=m.bank==='custom'&&custom.length?{signals:custom,stride:1}:parts.groups[m.bank];
         if(!group)throw Error('此网表没有对应的信号');
         channels=group.signals;bank=m.bank;stride=group.stride;clearTrace();publish();break;
       }

@@ -1,3 +1,4 @@
+import {setupPanel} from './settings.js';
 import {lessons as samples,lessonId,sampleFile,groupOf,controller} from './course.js';
 import {paint,toVCD} from './trace.js';
 
@@ -17,7 +18,8 @@ const groups=['基础模块','考点精讲','历届真题'].map(name=>{
 });
 for(const [i,[label]] of samples.entries())groups[groupOf(i+1)].append(new Option(lessonId(i+1)+'　'+label,i+1));
 $('samples').onchange=()=>openNet(Number($('samples').value));
-let activeText='',checkJob;
+let activeText='',checkJob,activeMapping=[];
+const updateSetup=setupPanel($,send,mapping=>openNet(activeNo,null,{mapping,name:$('filename').textContent,text:activeText}));
 for(const [i,a] of samples.entries())$('target').add(new Option(lessonId(i+1)+' '+a[0],i+1));
 function cancelCheck(){
   if(checkJob){clearTimeout(checkJob.timeout);checkJob.terminate();checkJob=null}
@@ -36,7 +38,7 @@ $('check').onclick=()=>{
   job.timeout=setTimeout(()=>finish('验证超时'),60000);
   job.onmessage=e=>finish(e.data.error,e.data.result);
   job.onerror=e=>finish(e.message);
-  job.postMessage({op:'check',text:activeText,lesson:Number($('target').value)})
+  job.postMessage({op:'check',text:activeText,mapping:activeMapping,lesson:Number($('target').value)})
 };
 const lamps=Array.from({length:8},(_,i)=>{
   const lamp=document.createElement('div');lamp.className='lamp';lamp.innerHTML='<i></i>LD'+(i+1);
@@ -107,7 +109,7 @@ function configure(info,name,no){
   listen=false;audioLevel()
 }
 function clearStatus(f){
-  $('state').textContent=f.mode==='run'?'运行中':f.mode?'推进中':!f.info.ff?'已求值':f.cycles?'已暂停':'已就绪';
+  $('state').textContent=f.mode==='run'?'运行中':f.mode?'推进中':!f.info.timed?'已求值':f.cycles?'已暂停':'已就绪';
   $('state').classList.toggle('live',!!f.mode)
 }
 function consoleText(){
@@ -120,7 +122,9 @@ function draw(){if(frame)$('cursor').textContent=paint($('chart'),frame,cursorX)
 function update(f){
   frame=f;const {pins,cycles,info,instrument,mode}=f,busy=!!mode;
   clearStatus(f);
-  for(let el of [$('run'),$('go'),$('step'),$('amount'),...document.querySelectorAll('[data-ms]')])el.disabled=!info.ff||busy;
+  updateSetup(f);
+  $('chart').title=f.channels.join('\n');
+  for(let el of [$('run'),$('go'),$('step'),$('amount'),...document.querySelectorAll('[data-ms]')])el.disabled=!info.timed||busy;
   $('reset').disabled=false;$('pause').disabled=!busy;
   hardware.update(f);
   $('cycles').textContent=num(cycles);
@@ -145,9 +149,9 @@ function update(f){
   }
   if(info.outputs.includes('buzz')){$('hz').textContent=instrument.hz?Math.round(instrument.hz)+' Hz':'未检测到周期';audioLevel()}
   if(info.inputs.includes('uart_rx'))consoleText();
-  $('interval').value=f.stride;$('interval').disabled=!info.ff;
-  $('trigger').disabled=!info.ff;$('trigger').value=f.edge;
-  $('traceNote').textContent=f.freeze?'波形已冻结 · 清空可重新触发':f.edge?'等待或记录 '+f.channels[0]+' 边沿':info.ff?(f.stride===1?'逐拍采样 · 上升沿后电平':'间隔 '+Number((f.stride/50).toFixed(3))+' µs · 采样波形'):'静态输出 · 无时钟沿';
+  $('interval').value=f.stride;$('interval').disabled=!info.timed;
+  $('trigger').disabled=!info.timed;$('trigger').value=f.edge;
+  $('traceNote').textContent=f.freeze?'波形已冻结 · 清空可重新触发':f.edge?'首通道边沿捕获中':info.timed?(f.stride===1?'逐拍采样 · 上升沿后电平':'间隔 '+Number((f.stride/50).toFixed(3))+' µs · 采样波形'):'静态输出 · 无时钟沿';
   draw()
 }
 function workerFactory(){return new Worker(new URL('./worker.js',import.meta.url),{type:'module'})}
@@ -155,7 +159,7 @@ async function example(no){
   const response=await fetch('samples/'+sampleFile(no));
   if(!response.ok)throw Error('找不到示例文件');return response.text()
 }
-async function openNet(no,file){
+async function openNet(no,file,reload){
   const seq=++token;
   if(current)send('stop');
   tell('');$('state').textContent='载入中';listen=false;audioLevel();
@@ -168,7 +172,7 @@ async function openNet(no,file){
   try{
     if(file?.size>8000000)throw Error('文件超过 8 MB，请选择更小的 .vo 功能网表。');
     if(file&&!/\.vo$/i.test(file.name))throw Error('请上传 Quartus 导出的 .vo 功能网表，不支持 .v 源码或 .sof、.pof 下载文件。');
-    let text=file?await file.text():await example(no);
+    const text=reload?reload.text:file?await file.text():await example(no);
     if(seq!==token)return;
     candidate=workerFactory();
     let timer=setTimeout(()=>fail('解析超时，请检查网表规模和导出格式。'),8000);
@@ -181,12 +185,14 @@ async function openNet(no,file){
       current?.terminate();current=candidate;
       cancelCheck();activeText=text;$('check').disabled=!no;
       $('target').hidden=!!no;$('target').value=no||'';
-      configure(data.info,file?file.name:sampleFile(no),no);
+      activeMapping=reload?.mapping||[];data.mapping=activeMapping;
+      configure(data.info,reload?reload.name:file?file.name:sampleFile(no),no);
       update(data);
+      if(reload)return;
       if(no===4)step(400000);if(no===5)step(250000);
       if(no>=7)step(no===14?2100000:800000)
     };
-    candidate.postMessage({op:'load',text})
+    candidate.postMessage({op:'load',text,mapping:reload?.mapping})
   }catch(e){fail(e.message)}
 }
 $('demo').onclick=()=>openNet(4);

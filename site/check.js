@@ -1,11 +1,12 @@
 // Independent black-box checks. All observations come from the user-selected netlist.
+import { wireModel } from './wiring.js';
 import { circuit } from './engine.js';
 import { makeFast } from './fast.js';
 import { Instruments } from './instruments.js';
 import { board } from './board.js';
 
-export function selfCheck(text,lesson){
-  const m=circuit(text,makeFast),mem={},parts=board(m.info);
+export function selfCheck(text,lesson,mapping){
+  const m=wireModel(circuit(text,makeFast),mapping),mem={},parts=board(m.info);
   let panel=new Instruments(m,mem);
   const step=n=>panel.advance(n);
   const check=(actual,expected,name)=>{

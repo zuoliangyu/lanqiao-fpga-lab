@@ -2,14 +2,18 @@
 export function board(info) {
   const {inputs,outputs}=info,all=new Set([...inputs,...outputs]);
   const bus=name=>outputs.filter(p=>p.startsWith(name+'[')).sort((a,b)=>Number(a.match(/\d+/)[0])-Number(b.match(/\d+/)[0]));
-  const keys=inputs.filter(x=>/^s[1-4]$|^key_in\[[0-3]\]$/.test(x)).sort();
+  const keys=[];
+  for(const p of inputs){
+    if(/^s[1-4]$/.test(p))keys[Number(p[1])-1]=p;
+    if(/^key_in\[[0-3]\]$/.test(p))keys[Number(p[7])]=p;
+  }
   const led=outputs.filter(x=>/^led\[\d\]$|^ld[1-8]$/.test(x)).sort();
   const display=bus('dula').length===8&&bus('wela').length===8;
   const uart=all.has('uart_rx')&&all.has('uart_tx'),pulse=all.has('pulse_out');
   const iic=all.has('iic_scl'),rtc=all.has('ds1302_ce'),ram=all.has('ram_we_n'),flash=all.has('flash_cs_n'),tone=all.has('buzz');
   const groups={};
   function add(name,label,signals,stride){
-    signals=signals.filter(x=>all.has(x)).slice(0,9);
+    signals=signals.filter(x=>x&&all.has(x)).slice(0,9);
     if(signals.length)groups[name]={label,signals,stride}
   }
   if(display){
@@ -28,6 +32,6 @@ export function board(info) {
   if(flash)add('flash','SPI Flash',['flash_cs_n','flash_sck','flash_mosi','flash_miso'],2);
   if(keys.length)add('keys','按键与灯组',[...keys,...led],25000);
   if(led.length)add('led','LED 总线',led,display?250:250000);
-  if(!Object.keys(groups).length)add('out','输出端口',outputs,1000);
+  if(!Object.keys(groups).length)add('out','输出端口',outputs,1);
   return {display,keys,led,uart,pulse,iic,rtc,ram,flash,tone,groups}
 }

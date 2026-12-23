@@ -31,7 +31,7 @@ export function paint(canvas, frame, cursorX) {
     const y=b=>mid+((b>>i)&1?-amp:amp);
     const color=i===0?'#a16318':'#11796b';
     ctx.lineWidth=1;line(left,mid+amp,right,mid+amp,'#e3eae6');
-    ctx.fillStyle='#254b4b';ctx.textAlign='left';ctx.fillText(pin,6,mid+4);
+    ctx.fillStyle='#254b4b';ctx.textAlign='left';ctx.fillText(pin.length>13?pin.slice(0,5)+'…'+pin.slice(-7):pin,6,mid+4,90);
     ctx.fillStyle=color;ctx.fillText((bits>>i)&1,101,mid+4);
     ctx.strokeStyle=color;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(left,y(rows[0][1]));
     for(let k=1;k<rows.length;k++){
@@ -39,7 +39,7 @@ export function paint(canvas, frame, cursorX) {
         const xx=x(rows[k][0]);ctx.lineTo(xx,y(rows[k-1][1]));ctx.lineTo(xx,y(rows[k][1]));
       }
     }
-    ctx.lineTo(last>start?right:left+5,y(rows.at(-1)[1]));ctx.stroke()
+    ctx.lineTo(right,y(rows.at(-1)[1]));ctx.stroke()
   });
   if(hover)line(x(t),25,x(t),h,'#637c80');
   return (hover?'光标 ':'末点 ')+t.toLocaleString('en-US')+' 拍　'+rows.length+' / 512'
@@ -48,7 +48,7 @@ export function paint(canvas, frame, cursorX) {
 export function toVCD({rows,channels,stride}){
   const ids=channels.map((_,i)=>'s'+i);
   let lines=['$timescale 1 ns $end','$comment Sampled CT137A ports, nominal step '+stride+' cycles $end','$scope module top $end'];
-  channels.forEach((name,i)=>lines.push('$var wire 1 '+ids[i]+' '+name.replace(/[^a-zA-Z0-9_]/g,'_')+' $end'));
+  channels.forEach((name,i)=>lines.push('$var wire 1 '+ids[i]+' '+'ch'+i+'_'+name.replace(/[^a-zA-Z0-9_]/g,'_')+' $end'));
   lines.push('$upscope $end','$enddefinitions $end');
   let prev;
   for(const [cycle,bits] of rows){

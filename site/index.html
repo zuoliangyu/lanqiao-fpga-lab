@@ -70,7 +70,7 @@
   </div>
   <div class="column">
     <section class="card analyzer">
-      <div class="card-title"><h2>逻辑分析仪</h2><div><button class="text-button" id="wipe">清空</button><button class="text-button" id="save">导出 VCD ↓</button></div></div>
+      <div class="card-title"><h2>逻辑分析仪</h2><div><button id="signals" class="text-button" disabled>信号设置</button><button class="text-button" id="wipe">清空</button><button class="text-button" id="save">导出 VCD ↓</button></div></div>
       <div class="row trace-tools"><select class="mini" id="bank" aria-label="信号组"><option>未接入</option></select><select class="mini" id="interval" aria-label="采样间隔"></select><select class="mini" id="trigger" aria-label="首通道触发"><option value="">自由采样</option><option value="rise">首路 ↑ 触发</option><option value="fall">首路 ↓ 触发</option></select></div>
       <div class="scope"><canvas id="chart" aria-label="端口波形"></canvas></div>
       <div class="row caption"><small id="traceNote">等待端口信号</small><small id="cursor">0 / 512</small></div>
@@ -93,13 +93,41 @@
   </div>
 </main>
 <footer><div>文件仅在浏览器内读取，不发送到服务器　 <a href="https://zuoliangyu.netlify.app/" target="_blank" rel="noopener">返回主站</a>　 作者 左岚　 <a href="https://space.bilibili.com/27619688" target="_blank" rel="noopener">B站 ↗</a></div><span>CT137A · FPGA 功能仿真</span></footer>
+
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="card-title"><h2 id="setupTitle">信号设置</h2><form method="dialog"><button class="text-button">关闭 ×</button></form></div>
+  <div id="tabs" class="row"><div><button data-tab="watch">观察信号</button><button data-tab="wires">引脚映射</button><button data-tab="inputs">输入激励</button></div><small id="netClock"></small></div>
+  <section id="watch">
+    <p>勾选 1～9 路。第一路用于边沿触发，内部节点采用综合后名称，可能与源代码不同。</p>
+    <div class="row"><input type="search" id="query" placeholder="搜索端口或内部节点" aria-label="搜索信号"><select id="filter" aria-label="信号类型"><option value="">全部信号</option><option>输入</option><option>输出</option><option>双向</option><option>内部</option></select></div>
+    <div class="signal-grid"><div id="found"></div><div><div class="row"><strong id="total"></strong><button class="text-button" id="unselect">清空选择</button></div><div id="chosen"></div></div></div>
+    <div class="row"><small id="match"></small><button class="primary" id="applyWatch">应用并清空波形</button></div>
+  </section>
+  <section id="wires" hidden>
+    <p>从网表端口接到现有板载功能。实际电平不反相，按键与 LED 低有效。此操作不修改 QSF。</p>
+    <div class="row"><input type="search" id="portSearch" placeholder="筛选端口" aria-label="筛选端口"><button id="defaults">恢复默认映射</button></div>
+    <div id="connections"></div>
+    <div class="row"><small>应用后从初始状态重新载入，清除本次外设数据和激励。</small><button id="applyWires" class="primary">应用并重新载入</button></div>
+  </section>
+  <section id="inputs" hidden>
+    <p>可同时驱动多路输入。手动激励优先于板载外设，选“自动”交还控制。主时钟由仿真器推进。</p>
+    <div id="stimForm">
+      <label>输入端口<select id="pin"></select></label>
+      <label>驱动方式<select id="kind"><option value="low">低电平 0</option><option value="high">高电平 1</option><option value="square">方波</option><option value="pulse">单次高脉冲</option><option value="auto">自动</option></select></label>
+      <label id="durationField" hidden><span id="widthTitle"></span><input type="number" id="width" min="1" max="100000000" step="1" value="10"></label>
+    </div>
+    <p id="description"></p><div class="row"><small>暂停时请在应用后单步或定量推进。</small><button id="applyStim" class="primary">应用激励</button></div>
+    <h3>手动驱动的端口</h3><div id="activeInputs"></div>
+  </section>
+  <p id="settingError" role="alert"></p>
+</dialog>
 <dialog id="manual"><form method="dialog"><button class="text-button">关闭 ×</button></form>
 <h2>单文件网表怎么用</h2>
 <p>点击“运行演示”可体验 004 数码管扫描。点击“上传 .vo ↑”或拖入 Quartus 18.1 导出的 <b>.vo 功能网表</b>（不超过 8 MB）。文件只在浏览器本地解析，不发往服务器。请勿上传 .v 源码或 .sof、.pof 下载文件。</p>
 <h3>导出</h3><p>在已有分析综合数据库的 Quartus 工程副本目录运行下列命令，将 lesson002 换成工程修订名。</p>
 <pre>quartus_eda lesson002 --simulation --tool=modelsim --format=verilog --functional=on --output_directory=out</pre>
 <h3>时钟与输入</h3><p>运行连续计算，单步推进一个上升沿。复位会清空波形、计时和串口，保留本次载入的存储器和 RTC。重新载入网表会开始新实验。50 MHz 表示每拍 20 ns，实际用时取决于电脑和网表规模。定量推进期间可暂停。</p>
-<h3>按键与外设</h3><p>点击按键或使用数字键 1～4，默认会自动推进按下和释放时间。勾选保持后可同时锁住多个按键，需手动推进时钟。ADC 滑块改变输入，运行后由电路采集。RTC 和总线均按仿真时间工作。Flash 课程默认读模式，示例数据由外设模型提供。</p><h3>自检与故障实验</h3><p>本课自检使用独立副本，只检查列出的关键现象，不改变当前实验。载入时不核对课号。兼容的自编网表可直接运行。需要自检时，请在左下方选择对照课程，再点“本课自检”。顶栏的课程示例会替换当前网表。自检未通过只表示没有满足该用例，仍可继续仿真。勾选无应答后，该 I²C 器件从下次寻址开始不再应答；取消勾选后按课程说明重试。</p><h3>波形与边界</h3><p>逻辑分析仪显示端口电平，保留最近 512 个采样点。修改采样间隔会清空历史。选 1 拍可逐拍观察。触发取首通道边沿，触发后再收集 365 个采样点即冻结波形，电路继续运行，点清空重新布防。其他间隔可能遗漏脉冲。导出文件仅包含采样点，不含芯片内部延迟。</p>
+<h3>按键与外设</h3><p>点击按键或使用数字键 1～4，默认会自动推进按下和释放时间。勾选保持后可同时锁住多个按键，需手动推进时钟。ADC 滑块改变输入，运行后由电路采集。RTC 和总线均按仿真时间工作。Flash 课程默认读模式，示例数据由外设模型提供。</p><h3>自检与故障实验</h3><p>本课自检使用独立副本，只检查列出的关键现象，不改变当前实验。载入时不核对课号。兼容的自编网表可直接运行。需要自检时，请在左下方选择对照课程，再点“本课自检”。顶栏的课程示例会替换当前网表。自检未通过只表示没有满足该用例，仍可继续仿真。勾选无应答后，该 I²C 器件从下次寻址开始不再应答；取消勾选后按课程说明重试。</p><h3>自定义网表</h3><p>点逻辑分析仪的“信号设置”。观察信号可选择端口、网表中保留的寄存器和组合节点。主时钟由上升沿推进，以拍数为横轴。观察到的是综合后的实际极性。引脚映射可把自定义端口接到现有外设。输入激励按仿真拍数执行，方波从高电平开始，脉冲结束后保持低电平。复位清除激励、保留映射；载入新文件会清除映射。课程自检使用当前映射，忽略手动激励。</p><h3>波形与边界</h3><p>逻辑分析仪显示选中信号的电平，保留最近 512 个采样点。修改采样间隔会清空历史。选 1 拍可逐拍观察。触发取首通道边沿，触发后再收集 365 个采样点即冻结波形，电路继续运行，点清空重新布防。其他间隔可能遗漏脉冲。导出文件仅包含采样点，不含芯片内部延迟。</p>
 <p>内置 18 份 Cyclone IV E 功能网表。未实现完整 Verilog、时序仿真或实物电气特性。使用其他工程前，请核对端口和原语。</p>
 </dialog>
 <script type="module" src="app.js"></script>

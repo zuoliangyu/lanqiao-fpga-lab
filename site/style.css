@@ -142,3 +142,26 @@ body.drop:after{content:'松开以载入 .vo 功能网表';position:fixed;inset:
   footer{padding:3px 0 5px}
   .keysettings{margin-top:4px}
 }
+#setup{width:760px;max-height:92vh}
+#setup .card-title form{float:none}
+#setup section{padding-top:8px}
+#tabs{border-bottom:1px solid var(--line);padding-top:6px}
+#tabs button{border:0;border-radius:0;border-bottom:3px solid transparent}
+#tabs button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);font-weight:600}
+#setup input[type=search]{flex:1}
+#setup #settingError{color:var(--warn);margin-bottom:0}
+#settingError:empty{display:none}
+.signal-grid{display:grid;grid-template-columns:1.2fr 1fr;margin:12px 0;gap:12px}
+.signal-grid>div,#connections,#activeInputs{border:1px solid var(--line);padding:9px;border-radius:8px;overflow:auto;max-height:44vh}
+.signal-grid>div{height:min(44vh,370px)}
+#found label,#connections .wireRow,#activeInputs .row,#chosen .row{display:flex;align-items:center;gap:6px;min-height:33px;padding:3px 5px;cursor:pointer;border-bottom:1px solid #eaf0ea}
+#found label:hover,#connections label:hover{background:var(--bg)}
+#setup code{font:13px/1.4 Consolas,monospace;overflow-wrap:anywhere;flex:1}
+#chosen button{padding:2px 6px}
+#connections,#activeInputs{margin:12px 0}
+#connections select{width:200px}
+#connections .wireRow small,#found label small{flex:none}
+#stimForm{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
+#stimForm select,#stimForm input{display:block;width:100%;margin-top:6px}
+#signals{color:var(--teal);font-weight:600}
+#chart{cursor:crosshair}

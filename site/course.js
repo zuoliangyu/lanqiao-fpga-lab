@@ -32,7 +32,7 @@ export function controller($,send,step,byte){
     k.disabled=true;$('keypad').append(k);return k
   });
   document.addEventListener('keydown',e=>{
-    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('manual').open||e.target.closest('input,select,textarea'))return;
+    if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('manual').open||$('setup').open||e.target.closest('input,select,textarea'))return;
     if(/^[1-4]$/.test(e.key))keys[Number(e.key)-1].click()
   });
   const cells=Array.from({length:256},(_,i)=>{
@@ -59,14 +59,14 @@ export function controller($,send,step,byte){
     $('bank').disabled=options.length<2;
     $('trigger').value='';$('interval').value=1250;
     const disable=(ids,on)=>{for(const id of ids)$(id).disabled=!on};
-    disable(['amount','go','step','run','interval','trigger'],info?.ff);
+    disable(['amount','go','step','run','interval','trigger'],info?.timed);
     disable(['save','wipe'],info);
     disable(['listen'],tone);
     disable(['tx','send','hex','clear'],uart);
     disable(['adc','adcNum','applyADC'],iic);
     disable(['setTime','rtc'],rtc);
     disable(['hold','duration'],parts.keys.length);
-    for(const b of document.querySelectorAll('[data-ms]'))b.disabled=!info?.ff;
+    for(const b of document.querySelectorAll('[data-ms]'))b.disabled=!info?.timed;
     for(const e of faultControls){e.checked=false;e.disabled=!iic}
     $('faults').open=false;$('hold').checked=false;
     $('duration').value=no>=12&&no<=16?12:no>16?25:50;
