@@ -17,7 +17,7 @@ for(const offline of [false,true]){
  const advance=async n=>{await page.fill('#amount',String(n));await click('go')};
  try{
  await page.goto(offline?pathToFileURL(path.resolve('CT137A-离线实验台.html')).href:'http://127.0.0.1:8138');
- assert.equal(await txt('state'),'等待程序');assert(await page.isDisabled('#s1'));
+ assert.equal(await txt('state'),'等待程序');assert((await txt('load')).includes('.vo')&&(await txt('empty')).includes('.vo'));assert(await page.isDisabled('#s1'));
  if(!offline)await page.screenshot({path:'desktop.png',fullPage:true});
  await load(4);await wait('cycles','400,000');await wait('state','已暂停');
  const digitMasks=await page.locator('#display svg g').evaluateAll(gs=>gs.map(g=>[...g.children].reduce((m,e,i)=>m|((e.getAttribute(i===7?'fill':'stroke')==='#9bf6cb')<<i),0)));
@@ -41,7 +41,13 @@ for(const offline of [false,true]){
  await page.check('#hex');await page.fill('#tx','00 FF 55 AA');await click('send');await wait('console','41 00 FF 55 AA');await wait('ledInfo','0x55');
  const download=page.waitForEvent('download');await click('save');
  const file=fs.readFileSync(await (await download).path(),'utf8');assert(file.includes('uart_tx')&&file.includes('uart_rx')&&file.includes('$enddefinitions'));
- await page.setInputFiles('#pick','site/samples/lesson002.vo');await wait('filename','lesson002.vo');await page.selectOption('#interval','1');await page.waitForTimeout(80);await advance(10);await wait('cursor','11 / 512');
+ await page.setInputFiles('#pick','site/samples/lesson002.vo');await wait('filename','lesson002.vo');
+ assert.equal(await page.inputValue('#target'),'');assert(await page.isDisabled('#check'));assert(await page.isEnabled('#step'));
+ await page.selectOption('#target','3');await click('check');await wait('report','未通过');
+ assert.equal(await txt('cycles'),'0');assert(await page.isEnabled('#step'));
+ await page.setInputFiles('#pick',{name:'wrong.sof',mimeType:'application/octet-stream',buffer:Buffer.from('abc')});
+ await wait('alert','.vo');assert.equal(await txt('filename'),'lesson002.vo');
+ await page.selectOption('#interval','1');await page.waitForTimeout(80);await advance(10);await wait('cursor','11 / 512');
  await page.setInputFiles('#pick',{name:'invalid.vo',mimeType:'text/plain',buffer:Buffer.from('bad')});await page.waitForSelector('#alert');assert.equal(await txt('filename'),'lesson002.vo');
  await click('step');await wait('cycles','11');
  const wave=page.waitForEvent('download');await click('save');

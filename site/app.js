@@ -23,7 +23,7 @@ function cancelCheck(){
   if(checkJob){clearTimeout(checkJob.timeout);checkJob.terminate();checkJob=null}
   $('check').textContent='本课自检';$('report').textContent='';$('report').className=''
 }
-$('target').onchange=cancelCheck;
+$('target').onchange=()=>{cancelCheck();$('check').disabled=!$('target').value};
 $('check').onclick=()=>{
   if(checkJob){cancelCheck();return}
   const job=checkJob=workerFactory();
@@ -69,7 +69,7 @@ function configure(info,name,no){
   $('filename').textContent=name;
   $('stats').textContent=lut+' LUT　·　'+ff+' 触发器'+(info.ram?' · '+info.ram+' RAM':'');
   $('title').textContent=no?samples[no-1][1]:'本地导入';
-  $('guide').textContent=no?samples[no-1][2]:'按实际端口连接对应外设。请对照课程 QSF 核对位序与极性。';
+  $('guide').textContent=no?samples[no-1][2]:'可直接仿真。如需自检，在此选择对照课程，再点顶栏“本课自检”。';
   hardware.attach(info,no);
 
   $('hex').checked=false;$('pending').textContent='';
@@ -135,7 +135,8 @@ async function openNet(no,file){
     $('samples').value=activeNo;tell(msg);if(frame)clearStatus(frame);else $('state').textContent='等待程序'
   }
   try{
-    if(file&&(!/\.vo$/i.test(file.name)||file.size>8000000))throw Error('请载入不超过 8 MB 的 .vo 功能网表。SOF 文件不适用。');
+    if(file?.size>8000000)throw Error('文件超过 8 MB，请选择更小的 .vo 功能网表。');
+    if(file&&!/\.vo$/i.test(file.name))throw Error('请上传 Quartus 导出的 .vo 功能网表，不支持 .v 源码或 .sof、.pof 下载文件。');
     let text=file?await file.text():await example(no);
     if(seq!==token)return;
     candidate=workerFactory();
@@ -147,8 +148,8 @@ async function openNet(no,file){
       if(seq!==token){candidate.terminate();return}
       if(data.error){fail('未载入新文件。'+data.error);return}
       current?.terminate();current=candidate;
-      cancelCheck();activeText=text;$('check').disabled=false;
-      $('target').hidden=!!no;$('target').value=no||1;
+      cancelCheck();activeText=text;$('check').disabled=!no;
+      $('target').hidden=!!no;$('target').value=no||'';
       configure(data.info,file?file.name:sampleFile(no),no);
       update(data);
       if(no===4)step(400000);if(no===5)step(250000);

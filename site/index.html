@@ -9,11 +9,11 @@
 <header class="topbar">
   <div class="brand"><span class="brand-icon">IV</span><div><h1>蓝桥杯 FPGA 在线实验台</h1><p>CT137A · EP4CE6E22C8</p></div></div>
   <div class="toolbar">
-    <button class="primary" id="load">载入网表 ↑</button><input type="file" id="pick" accept=".vo" hidden>
+    <button class="primary" id="load">上传 .vo ↑</button><input type="file" id="pick" accept=".vo" hidden>
     <button id="run" disabled>▶ 运行</button><button id="pause" disabled>暂停</button><button id="step" disabled>单步</button><button id="reset" disabled>复位</button>
     <span id="state" class="status" role="status">等待程序</span>
   </div>
-  <div class="settings"><label for="samples">课程</label><select id="samples"><option value="0" disabled selected>选择实验</option></select>
+  <div class="settings"><label for="samples">课程示例</label><select id="samples"><option value="0" disabled selected>选择实验</option></select>
   <button id="check" disabled>本课自检</button><button class="text-button" id="help">使用说明</button></div>
 </header>
 <div id="alert" role="alert" hidden></div>
@@ -22,7 +22,7 @@
     <section class="card display-card">
       <div class="card-title"><h2>八位数码管 <small>低电平有效</small></h2><small id="value">COM1–COM8</small></div>
       <div class="screen">
-        <div id="empty"><strong>准备好你的程序</strong><p>点击“载入网表”选择 .vo 文件，或从顶栏选择课程</p></div>
+        <div id="empty"><strong>请上传 Quartus 导出的 .vo 功能网表</strong><p>拖入 .vo 文件，或从顶栏选择课程示例<br>不支持 .v 源码和 .sof 下载文件</p></div>
         <div id="display" hidden></div><div id="bits" hidden></div>
       </div>
       <div class="file-row"><div class="file-name"><strong id="filename">尚未载入程序</strong><p id="stats">文件只在你的浏览器内读取</p></div>
@@ -39,7 +39,7 @@
       <div class="row advance"><input id="amount" type="number" min="1" max="100000000" step="1" value="400000" aria-label="推进拍数"><span>拍</span><button id="go" disabled>执行</button><button data-ms="1">+1 ms</button><button data-ms="10">+10 ms</button><button data-ms="250">+250 ms</button></div>
       <p id="remaining"></p>
     </section>
-    <section class="card guide" hidden><div class="card-title"><h2 id="title"></h2><select id="target" class="mini" aria-label="自检对照课号" hidden></select></div><p id="guide"></p><p id="report" role="status"></p></section>
+    <section class="card guide" hidden><div class="card-title"><h2 id="title"></h2><select id="target" class="mini" aria-label="自检对照课号" hidden><option value="">选择自检课程（可选）</option></select></div><p id="guide"></p><p id="report" role="status"></p></section>
   </div>
   <div class="column">
     <section class="card">
@@ -85,14 +85,14 @@
     </section>
   </div>
 </main>
-<footer><div>本地运行，不上传网表　 <a href="https://zuoliangyu.netlify.app/" target="_blank" rel="noopener">返回主站</a>　 作者 左岚　 <a href="https://space.bilibili.com/27619688" target="_blank" rel="noopener">B站 ↗</a></div><span>CT137A · FPGA 功能仿真</span></footer>
+<footer><div>文件仅在浏览器内读取，不发送到服务器　 <a href="https://zuoliangyu.netlify.app/" target="_blank" rel="noopener">返回主站</a>　 作者 左岚　 <a href="https://space.bilibili.com/27619688" target="_blank" rel="noopener">B站 ↗</a></div><span>CT137A · FPGA 功能仿真</span></footer>
 <dialog id="manual"><form method="dialog"><button class="text-button">关闭 ×</button></form>
 <h2>单文件网表怎么用</h2>
-<p>在顶栏选择课程，或把 Quartus 18.1 导出的 <b>.vo 功能网表</b>拖到页面。文件在本机解析，无需上传源码。板卡下载文件 .sof / .pof 不能直接导入。</p>
+<p>点击“上传 .vo ↑”或拖入 Quartus 18.1 导出的 <b>.vo 功能网表</b>（不超过 8 MB）。文件只在浏览器本地解析，不发往服务器。请勿上传 .v 源码或 .sof、.pof 下载文件。</p>
 <h3>导出</h3><p>在已有分析综合数据库的 Quartus 工程副本目录运行下列命令，将 lesson002 换成工程修订名。</p>
 <pre>quartus_eda lesson002 --simulation --tool=modelsim --format=verilog --functional=on --output_directory=out</pre>
 <h3>时钟与输入</h3><p>运行连续计算，单步推进一个上升沿。复位会清空波形、计时和串口，保留本次载入的存储器和 RTC。重新载入网表会开始新实验。50 MHz 表示每拍 20 ns，实际用时取决于电脑和网表规模。定量推进期间可暂停。</p>
-<h3>按键与外设</h3><p>点击按键或使用数字键 1～4，默认会自动推进按下和释放时间。勾选保持后可同时锁住多个按键，需手动推进时钟。ADC 滑块改变输入，运行后由电路采集。RTC 和总线均按仿真时间工作。Flash 课程默认读模式，示例数据由外设模型提供。</p><h3>自检与故障实验</h3><p>本课自检使用独立副本，只检查列出的关键现象，不改变当前实验。载入自己的网表后，可选择要对照的课程。勾选无应答后，该 I²C 器件从下次寻址开始不再应答；取消勾选后按课程说明重试。</p><h3>波形与边界</h3><p>逻辑分析仪显示端口电平，保留最近 512 个采样点。修改采样间隔会清空历史。选 1 拍可逐拍观察。触发取首通道边沿，触发后再收集 365 个采样点即冻结波形，电路继续运行，点清空重新布防。其他间隔可能遗漏脉冲。导出文件仅包含采样点，不含芯片内部延迟。</p>
+<h3>按键与外设</h3><p>点击按键或使用数字键 1～4，默认会自动推进按下和释放时间。勾选保持后可同时锁住多个按键，需手动推进时钟。ADC 滑块改变输入，运行后由电路采集。RTC 和总线均按仿真时间工作。Flash 课程默认读模式，示例数据由外设模型提供。</p><h3>自检与故障实验</h3><p>本课自检使用独立副本，只检查列出的关键现象，不改变当前实验。载入时不核对课号。兼容的自编网表可直接运行。需要自检时，请在左下方选择对照课程，再点“本课自检”。顶栏的课程示例会替换当前网表。自检未通过只表示没有满足该用例，仍可继续仿真。勾选无应答后，该 I²C 器件从下次寻址开始不再应答；取消勾选后按课程说明重试。</p><h3>波形与边界</h3><p>逻辑分析仪显示端口电平，保留最近 512 个采样点。修改采样间隔会清空历史。选 1 拍可逐拍观察。触发取首通道边沿，触发后再收集 365 个采样点即冻结波形，电路继续运行，点清空重新布防。其他间隔可能遗漏脉冲。导出文件仅包含采样点，不含芯片内部延迟。</p>
 <p>内置 18 份 Cyclone IV E 功能网表。未实现完整 Verilog、时序仿真或实物电气特性。使用其他工程前，请核对端口和原语。</p>
 </dialog>
 <script type="module" src="app.js"></script>
